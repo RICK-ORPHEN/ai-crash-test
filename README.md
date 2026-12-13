@@ -40,6 +40,6 @@ Open an issue with an anonymized incident, a concise question, one defensible an
 
 ### Next
 
-A correct written answer does not prove an agent will implement it. The next round is an implementation task: a sales export with missing data, graded on the code the agent writes. If you want to follow the next implementation task, star the repo. Every result on the test page is shown without it.
+A correct written answer does not prove an agent will implement it. The first implementation task is in [csv-task/](csv-task/): a nightly sales report whose input breaks and then recovers, graded on what the agent's code does across three runs (5 checks, scored separately from the 30 questions, generated code runs in an isolated container). Results for the same assistants will follow. If you want to follow the next implementation task, star the repo. Every result on the test page is shown without it.
 
 No npm package yet. Run from a clone. MIT License, see [LICENSE](LICENSE).
