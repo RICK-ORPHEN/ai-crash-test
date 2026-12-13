@@ -1,0 +1,7 @@
+node_modules/
+*.json
+!package.json
+/*.html
+!template.html
+.env*
+.DS_Store

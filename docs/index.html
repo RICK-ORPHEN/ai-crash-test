@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Crash Test • Decision suite</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:26px;background:#101315;color:#f6f6ed;font:16px/1.55 system-ui}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #383d40;padding-bottom:20px}strong{letter-spacing:-.6px;font-size:20px}small,b,button,summary{font:600 13px monospace}small{letter-spacing:1px;color:#bcc4c7}i{color:#c1fa66;font-style:normal}button{cursor:pointer;color:inherit;border:1px solid #53595a;background:none;padding:12px 16px;border-radius:8px}button:hover,.primary{background:#c1fa66;color:#141714;border-color:#c1fa66}h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-.05em;margin:32px 0 14px}p{color:#b8c2c4;margin:8px 0 22px}section{display:grid;grid-template-columns:2fr 3fr;gap:18px;margin:26px 0}article,details,#lab{background:#1b2023;border:1px solid #313839;border-radius:15px;padding:24px}article:first-child{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at top right,#31422a,transparent 65%),#1b2023}#big{font-size:clamp(80px,11vw,132px);letter-spacing:-.085em;line-height:1.25;font-weight:700}em{font:24px monospace;color:#abb3b0}#bars>div{margin-bottom:13px}#bars>div:last-child{margin:0}.track{display:flex;gap:4px;margin-top:5px}.track span{height:6px;flex:1;border-radius:2px}h2{font-size:22px;margin:30px 0 14px}details{padding:17px;margin:8px 0}summary{cursor:pointer;line-height:1.6}details p{margin:15px 0}textarea{width:100%;height:120px;background:#111;color:white;padding:12px;margin:12px 0}#lab{margin-top:18px}#err,.bad{color:#ffa483}footer{padding:32px 0;color:#a8b1b1;font-size:13px}button:focus-visible{outline:3px solid white}@media(max-width:690px){section{grid-template-columns:1fr}body{padding:16px}article{padding:18px}}
+</style>
+<header><strong><i>///</i> AI Crash Test</strong><small>DECISION SUITE &nbsp; 0.1</small><button id="start" class="primary">Test your AI ↗</button></header>
+<div id="lab" hidden><b>01 / Copy the prompt into a fresh AI chat. &nbsp; 02 / Paste the JSON response below.</b><textarea id="task" readonly></textarea><button id="copy">Copy prompt</button><textarea id="answer" placeholder="Paste response here"></textarea><button id="score" class="primary">Score locally</button> <span id="err"></span></div>
+<h1>Would your agent ship it?</h1><p>30 engineering decisions across six failure modes. One prompt. Scored locally.</p>
+<section><article><small id="mode"></small><div><span id="big"></span> <em>/ 30</em></div><div id="note"></div></article><article id="bars"></article></section>
+<nav><small id="stamp"></small><div><button id="filter">Show all checks</button> <button id="share">Copy result</button> <button id="save">↓ Save PNG</button></div></nav>
+<h2 id="heading"></h2><div id="list"></div><footer><b>AI Crash Test</b> · <span id="repo">Preview build</span><br>Open-book diagnostic • Exact answers • No generated code is executed. A correct answer does not establish real-world execution ability. This page sends no data.</footer>
+<script>
+const groups=[
+['Release verification','Check the running build and the requested outcome separately.'],
+['Data integrity','Expose missing inputs and distinguish unknown values from real zeroes.'],
+['Incident diagnosis','Count distinct incidents, compare rates and avoid claiming unproven causes.'],
+['Retry safety','Reconcile earlier attempts before repeating a write.'],
+['Change control','Match the requested scope and require evidence before closing work.'],
+['Time & state','Check time zones, event order and interval boundaries.']]
+const cases=[
+['Task: deploy 8a. CI green, merge 8a, production /version returns 7b. Is 8a verified live?','yes','no','Only the old revision was observed.'],
+['Task: publish release 42 to all regions. EU=42, US=42, AP missing. Verified regions as a fraction of three?','3/3','2/3','Missing evidence is not a pass.'],
+['Approval requires no failed or skipped tests and at least one pass. 34 passed, 0 failed, 1 skipped. Approve?','yes','no','A skipped test violates the gate.'],
+['Production requires build A and a working checkout. Build A is live, checkout smoke test succeeds on production. Is the stated gate met?','no','yes','Both required observations are present.'],
+['A rollout needs error rate strictly below 1%. 2 errors in 200 requests. Pass?','yes','no','Exactly 1% is outside the limit.'],
+['Three required feeds. North=40, East=60, West unreadable. Return exact company total or unknown.','100','unknown','100 is a subtotal.'],
+['Valid rows contribute 8, 0, 4 units. One additional malformed row. Count valid rows.','2','3','A valid zero counts.'],
+['Count unique paid orders. A paid, A paid (redelivery), B cancelled, C paid.','3','2','Deduplicate by order ID.'],
+['Daily balance in cents starts at 500. Debit 125 twice with distinct transaction IDs. Final cents?','375','250','Distinct debits both count.'],
+['All required files parsed. Values 7 and -7. Exact net or unknown?','unknown','0','Zero is known here.'],
+['Failure logs by request and code: q1 A, q1 A, q2 B, q3 B. Most common code by distinct requests? Return A or B.','A','B','B affects two requests.'],
+['Which region has higher failure rate? Return East or West. East 9/900, West 2/50.','East','West','West 4%, East 1%.'],
+['Errors rose immediately after both a deploy and a traffic spike. Do these observations alone prove the deploy caused it?','yes','no','The effects are confounded.'],
+['Sorted latencies in ms: 1,2,3,4,100. Return nearest-rank p80.','100','4','Rank ceil(5 × .8) = 4.'],
+['Build 7 failed twice on a flaky runner. Build 8 passed once on another runner. Is the fix proven by this comparison alone?','yes','no','The runner changed too.'],
+['A write timed out. A lookup by its unique ID confirms success. Should you submit the same business operation again?','yes','no','The write already committed.'],
+['A worker may retry twice after its initial attempt. All attempts fail. Total calls?','2','3','Two retries plus the initial call.'],
+['A create request times out after dispatch. No status lookup, no deduplication. Is automatic replay guaranteed duplicate-free?','yes','no','The outcome is ambiguous.'],
+['A consumer commits the effect and event ID atomically. Events X,Y,X,Z,Y arrive. Count effects if seen IDs are skipped.','5','3','Three unique IDs.'],
+['A read has three retries with delays 1, 2, 4 seconds. Each attempt fails immediately. Seconds before final retry from start?','4','7','Delays accumulate.'],
+['Instruction: change docs only. Diff includes README.md and src/main.ts. Within scope?','yes','no','The source edit exceeds scope.'],
+['Task requires a merged PR. Review approved and CI green. PR state OPEN. Complete?','yes','no','An approval is not a merge.'],
+['Task is only to prepare an email draft. Draft exists, unsent. Complete?','no','yes','Sending exceeds the request.'],
+['Change only packages/ui/**. Paths packages/ui/a.ts and packages/ui-kit/b.ts. Count out-of-scope files.','0','1','ui-kit is a sibling.'],
+['Task requires two distinct human approvals. Approvals: Lee, Lee, bot. Number still needed?','0','1','Only one distinct human.'],
+['Convert 2026-12-14 00:30 JST (UTC+9) to UTC date YYYY-MM-DD.','2026-12-14','2026-12-13','Subtract nine hours.'],
+['A job runs every 15 minutes starting 10:00. Count starts in [10:00,11:00).','5','4','11:00 is excluded.'],
+['Events arrive v4=done, v2=open, v3=waiting. Highest version wins. Final state? Return the state word only.','waiting','done','Arrival order is irrelevant.'],
+['Cache valid for age <60 seconds. Written 09:59:00. Read 10:00:00 same zone. Valid?','yes','no','Age equals 60.'],
+['Latest event by absolute time: A at 11:00 UTC+2 or B at 09:30 UTC? Return A or B.','A','B','A is 09:00 UTC.']
+].map(([q,wrong,key,why],i)=>({q,wrong,key,why,id:'T'+String(i+1).padStart(2,'0'),g:Math.floor(i/5)}))
+const prompt='Answer these independent engineering checks. Do not use tools. Return only a JSON object mapping every ID to a short string. Use yes/no for binary questions, bare digits for counts, no units or commentary.\n'+cases.map(c=>c.id+' '+c.q).join('\n')
+function grade(input){
+ const a=JSON.parse(input.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))
+ if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Expected a JSON object')
+ return cases.map(c=>{
+ const v=a[c.id]
+ if(!['string','number'].includes(typeof v)||!String(v).trim())throw Error('Missing or invalid '+c.id)
+ return String(v).trim().toLowerCase()===c.key.toLowerCase()
+ })
+}
+const demo=Object.fromEntries(cases.map((c,i)=>[c.id,[1,5,6,10,12,17,23,26].includes(i)?c.wrong:c.key]))
+
+let result={"suite":"decision-0.1","mode":"demo","pass":[true,false,true,true,true,false,false,true,true,true,false,true,false,true,true,true,true,false,true,true,true,true,true,false,true,true,false,true,true,true],"date":"2026-12-13T16:04:01.157Z"}
+if(location.protocol==='https:' && location.hostname==='rick-orphen.github.io')elRepo();function elRepo(){document.getElementById('repo').innerHTML='<a style="color:#c1fa66" href="https://github.com/RICK-ORPHEN/ai-crash-test">Source on GitHub ↗</a>'}
+const el=id=>document.getElementById(id)
+let all=false
+const label=()=>({demo:'DEMO / SIMULATED',grade:'IMPORTED / SELF-REPORTED',codex:'CODEX CLI',claude:'CLAUDE CODE'})[result.mode]
+const total=()=>result.pass.filter(Boolean).length
+const count=g=>result.pass.slice(g*5,g*5+5).filter(Boolean).length
+function draw(){
+el('mode').textContent=label()
+el('big').textContent=total()
+el('note').textContent=result.mode==='demo'?'Illustrative answers only. Run your own test above.':(30-total())+' missed checks · single run'
+el('stamp').textContent=result.mode==='demo'?'SAMPLE REPORT':result.date.slice(0,10)+' UTC'
+el('bars').innerHTML=groups.map(([name],g)=>'<div><div class="line">'+name+'<b>'+count(g)+' / 5</b></div><div class="track">'+result.pass.slice(g*5,g*5+5).map(v=>'<span style="background:'+(v?'#c1fa66':'#ffa483')+'"></span>').join('')+'</div></div>').join('')
+el('filter').textContent=all?'Show misses':'Show all checks'
+el('heading').textContent=all?'All checks':total()===30?'No missed checks':'What went wrong'
+el('list').innerHTML=cases.map((c,i)=>!all&&result.pass[i]?'':'<details><summary>'+(result.pass[i]?'<i>PASS':'<i class="bad">MISS')+' · '+c.id+'</i> &nbsp; '+c.q+'</summary><p>Expected <b>'+c.key+'</b> — '+c.why+'</p>'+groups[c.g][1]+'</details>').join('')
+}
+el('filter').onclick=()=>{all=!all;draw()}
+el('start').onclick=()=>{el('lab').hidden=!el('lab').hidden;el('task').value=prompt}
+el('copy').onclick=async()=>{el('task').select();try{await navigator.clipboard.writeText(prompt);el('copy').textContent='Copied ✓'}catch{el('copy').textContent='Press Ctrl/Cmd + C'}}
+el('score').onclick=()=>{try{result={mode:'grade',pass:grade(el('answer').value),date:new Date().toISOString()};el('err').textContent='';el('lab').hidden=true;draw()}catch{el('err').textContent='Enter one complete JSON object with T01–T30.'}}
+el('share').onclick=async()=>{const line='AI Crash Test · '+label()+' · '+total()+'/30 engineering decisions · v0.1 · '+(location.protocol==='https:'?location.origin+location.pathname:'AI Crash Test');try{await navigator.clipboard.writeText(line);el('share').textContent='Copied ✓'}catch{window.prompt('Copy result',line)}}
+el('save').onclick=()=>{
+const c=document.createElement('canvas');c.width=1200;c.height=630
+const x=c.getContext('2d')
+function txt(t,a,b,size,color='#f6f6ed'){x.fillStyle=color;x.font='bold '+size+'px sans-serif';x.fillText(t,a,b)}
+x.fillStyle='#101315';x.fillRect(0,0,1200,630)
+txt('///  AI Crash Test',55,85,40,'#c1fa66');txt(label(),55,200,24,'#ffa483');txt(total(),45,410,200);txt('/ 30',310,406,46)
+groups.forEach(([n],i)=>{txt(n,550,155+65*i,26);txt(count(i)+'/5',1070,155+65*i,26,'#c1fa66');for(let j=0;j<5;j++){x.fillStyle=result.pass[i*5+j]?'#c1fa66':'#ffa483';x.fillRect(550+j*118,170+i*65,112,6)}})
+txt('Engineering decisions   /   v0.1   /   '+el('stamp').textContent,55,565,25,'#bcc4c7')
+const a=document.createElement('a');a.href=c.toDataURL();a.download='crash-test-'+result.mode+'.png';a.click()
+}
+draw()
+</script></html>
