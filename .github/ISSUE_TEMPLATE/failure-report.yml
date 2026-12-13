@@ -1,0 +1,59 @@
+name: Failure report
+description: A reproducible miss, or a question you think is scored wrong
+title: "[failure] T??: "
+labels: ["failure-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One report per question. Do not include personal data, customer data, credentials, secrets or raw logs. Redact project names and settings you would not publish.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: Exact model ID as shown by your client
+      placeholder: e.g. provider-model-2026-01-01
+    validations:
+      required: true
+  - type: input
+    id: client_version
+    attributes:
+      label: Client and version
+      description: Chat app, CLI or IDE plugin, with version. Also the suite label, e.g. decision-0.1
+    validations:
+      required: true
+  - type: input
+    id: question_id
+    attributes:
+      label: Question ID
+      placeholder: T01
+    validations:
+      required: true
+  - type: textarea
+    id: actual_answer
+    attributes:
+      label: Actual answer
+      description: The model's answer for this ID, copied exactly
+    validations:
+      required: true
+  - type: textarea
+    id: expected_answer
+    attributes:
+      label: Expected answer
+      description: What you expected, and why. If you think the answer key is wrong, say which observation separates the answers.
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings (redacted)
+      description: Fresh session or not, temperature or reasoning settings, tools on or off, number of trials and how many gave this answer
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Credit
+      options:
+        - label: You may credit my GitHub handle if this becomes a test case
+          required: false
