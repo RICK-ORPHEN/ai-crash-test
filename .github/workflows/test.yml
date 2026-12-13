@@ -12,3 +12,5 @@ jobs:
           node-version: 22
       - run: node --test
       - run: node build.mjs
+      - name: Score the reference implementation in the isolated container
+        run: node csv-task/cli.mjs score csv-task/references/good.py --expect 5
