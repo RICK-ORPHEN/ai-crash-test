@@ -4,9 +4,11 @@
 
 30 engineering decisions · one prompt · local scoring · zero npm dependencies
 
-[日本語](README.ja.md) · [Downloadable test page](docs/index.html)
+**Try it in your browser: https://rick-orphen.github.io/ai-crash-test/**
 
-Open the downloaded `docs/index.html` in a browser. Choose **Test your AI**, copy the prompt into a fresh chat, then paste the reply and select **Score locally**. Click any miss for the answer and explanation. Export a PNG or copy the result. The 22/30 opening example is simulated.
+[日本語](README.ja.md) · [Offline copy of the test page](docs/index.html)
+
+Open the page (or the downloaded `docs/index.html`) in a browser. Choose **Test your AI**, copy the prompt into a fresh chat, then paste the reply and select **Score locally**. Click any miss for the answer and explanation. Export a PNG or copy the result. The 22/30 opening example is simulated.
 
 ### Run from the repo with Node.js 20+
 
@@ -36,4 +38,8 @@ For comparisons, use fresh sessions, record exact model, date, client, settings 
 
 Open an issue with an anonymized incident, a concise question, one defensible answer, a plausible wrong answer and the observation that separates them. No customer data, credentials or raw logs. If scoring changes, bump the suite label and regenerate the page. Run `node build.mjs && node --test`. Integration tests use fake executables. Browser interaction tests use a simulated DOM.
 
-Preview build. No npm publication. License selection pending.
+### Next
+
+A correct written answer does not prove an agent will implement it. The next round is an implementation task: a sales export with missing data, graded on the code the agent writes. If you want to follow the next implementation task, star the repo. Every result on the test page is shown without it.
+
+No npm package yet. Run from a clone. MIT License, see [LICENSE](LICENSE).
