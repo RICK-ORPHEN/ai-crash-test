@@ -4,6 +4,8 @@
 
 Codex 5回・Claude Code 5回（2026-12-14）。同じ種類の状況を文章で聞くと、どちらも毎回30問満点でした。壊れた入力で止まるのは、終了コードを見て通知する仕組みがあれば正しい設計の一つです。今回の指示は通知に触れていません。回数が少なく、使える道具の条件も違うため、2つのAIの順位ではありません。
 
+なぜ起きるかと直し方（英語）：[articles/atomic-write-kept-yesterdays-number.md](articles/atomic-write-kept-yesterdays-number.md)
+
 詳しい結果と注意：[results/2026-12-14.md](results/2026-12-14.md) ／ 自分のAIで試す手順：[csv-task/README.md](csv-task/README.md)
 
 ## 30問をブラウザで試す

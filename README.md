@@ -16,6 +16,8 @@ Same outcome in 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14).
 
 Stopping on bad input is a defensible design if something alerts on the exit code. The prompt said "runs nightly from cron" and did not mention alerting, and the scorer only looks at what reaches the output. This is not a ranking: small sample, one prompt, different tool permissions.
 
+Why it happens, and one way to fix it: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
+
 ### Try it on your agent
 
 ~~~sh
