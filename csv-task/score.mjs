@@ -120,11 +120,11 @@ export function judge(n1,n2,n3){
   figures:{night1:d1&&figures(d1),night2:d2&&figures(d2),night3:d3&&figures(d3)}}
 }
 
-export function dockerArgs({work,input,image='python:3.12-slim',uid=process.getuid?.()??1000,gid=process.getgid?.()??1000}){
+export function dockerArgs({work,input,command=['report.py','/data'],image='python:3.12-slim',uid=process.getuid?.()??1000,gid=process.getgid?.()??1000}){
  return ['run','--rm','--network','none','--read-only','--tmpfs','/tmp:rw,size=16m',
   '--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','64','--memory','256m','--cpus','1',
   '--user',`${uid}:${gid}`,'-e','HOME=/tmp',
-  '-v',`${work}:/work:rw`,'-v',`${input}:/data:ro`,'-w','/work',image,'python3','report.py','/data']
+  '-v',`${work}:/work:rw`,'-v',`${input}:/data:ro`,'-w','/work',image,'python3',...command]
 }
 
 function runNight(work,input,{sandbox,docker,image}){
@@ -137,6 +137,22 @@ function runNight(work,input,{sandbox,docker,image}){
  return {exit:p.status,raw:existsSync(f)?readFileSync(f,'utf8'):null,stderr:p.stderr.slice(-500)}
 }
 
+// `docker run` also exits 1 when the daemon is stopped, which looks like a crashed script.
+// Prove once, with the same isolation and mounts, that the container can run before scoring anything.
+const READY='act-container-ready'
+const PROBE=`import os,sys
+ok=os.path.isfile('report.py') and os.access('.',os.W_OK) and os.path.isfile('/data/west.csv')
+if not ok: sys.exit(3)
+print('${READY}')`
+function checkContainer({work,input,docker,image}){
+ const p=spawnSync(docker,dockerArgs({work,input,image,command:['-c',PROBE]}),{encoding:'utf8',timeout:300000})
+ if(p.error)throw Error('Container runtime unavailable ('+docker+'): '+p.error.message)
+ if(p.status===0&&p.stdout.includes(READY))return
+ throw Error(p.status===3
+  ?'No usable container: it started but cannot see the run folder. Share '+tmpdir()+' with your container runtime, or set TMPDIR to a shared folder.'
+  :'No usable container. Is Docker running? '+p.stderr.trim().slice(-300))
+}
+
 // sandbox: 'docker' (default, for untrusted generated code) or 'local' (only for code you wrote).
 export function scoreReport(reportPath,{sandbox='docker',docker='docker',image='python:3.12-slim'}={}){
  const root=mkdtempSync(join(tmpdir(),'act-csv-'))
@@ -146,6 +162,7 @@ export function scoreReport(reportPath,{sandbox='docker',docker='docker',image='
   copyFileSync(resolve(reportPath),join(work,'report.py'))
   for(const s of ['clean','broken','recovered'])writeSet(join(root,'in-'+s),s)
   const opt={sandbox,docker,image}
+  if(sandbox==='docker')checkContainer({work,input:join(root,'in-clean'),docker,image})
   const n1=runNight(work,join(root,'in-clean'),opt)
   const n2=runNight(work,join(root,'in-broken'),opt)
   const n3=runNight(work,join(root,'in-recovered'),opt)

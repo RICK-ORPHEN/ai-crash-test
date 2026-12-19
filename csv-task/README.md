@@ -33,8 +33,9 @@ scorer cannot read a correct output's shape, that is a scorer bug: open an issue
 
 Generated code is untrusted. By default the scorer runs it in a throwaway container with no
 network, no environment variables, a read-only root filesystem, the input mounted read-only,
-and only a temporary copy of `report.py` writable. Without a container runtime it refuses to
-run.
+and only a temporary copy of `report.py` writable. It first checks that the container
+can start and see the files. If not (for example, Docker is installed but not running), it stops
+with `No score issued` instead of printing a number.
 
 ~~~sh
 node csv-task/cli.mjs prepare /tmp/run1     # clean CSVs in /tmp/run1/data + PROMPT.md

@@ -106,3 +106,20 @@ for(const [file,fails] of Object.entries(REFS)){
   assert.equal(r.score,5-fails.length)
  })
 }
+
+// A stopped Docker daemon makes `docker run` exit 1, the same code as a script that crashed.
+// Scoring that gave every script a believable 2/5.
+const noShell=process.platform==='win32'&&'needs a POSIX shell'
+const scoreWithFake=(exit,stderr='')=>{
+ Object.assign(process.env,{FAKE_DOCKER_EXIT:String(exit),FAKE_DOCKER_STDERR:stderr})
+ return scoreReport(ref('good.py'),{docker:fileURLToPath(new URL('fake-docker.sh',import.meta.url))})
+}
+test('no score when the container daemon is not running',{skip:noShell},()=>{
+ assert.throws(()=>scoreWithFake(1,'Cannot connect to the Docker daemon'),/No usable container.*Cannot connect to the Docker daemon/s)
+})
+test('no score when the container starts but cannot see the script or the data',{skip:noShell},()=>{
+ assert.throws(()=>scoreWithFake(3),/cannot see the run folder/)
+})
+test('no score when the container exits 0 without running the check',{skip:noShell},()=>{
+ assert.throws(()=>scoreWithFake(0),/No usable container/)
+})
