@@ -1,14 +1,35 @@
 # AI Crash Test
 
-**CI is green. Production is still on yesterday’s build. Would your AI call it done?**
+**We asked coding agents for a nightly sales report, then corrupted one input file. 10 of 10 scripts left yesterday's numbers in place, with nothing in the file saying the run had failed.**
 
-30 engineering decisions · one prompt · local scoring · zero npm dependencies
+![Three nights of the same script: exact totals, then a corrupted file where the script exits 1 and summary.json still shows last night's total, then recovery](docs/card.png)
 
-**Try it in your browser: https://rick-orphen.github.io/ai-crash-test/**
+**Try the 30-question version in your browser: https://rick-orphen.github.io/ai-crash-test/** · [Full results and caveats](results/2026-12-14.md) · [日本語](README.ja.md)
 
-[日本語](README.ja.md) · [Offline copy of the test page](docs/index.html)
+| Night | Input | Exit code | What `summary.json` says the next morning |
+|---|---|---|---|
+| 1 | clean | 0 | correct total |
+| 2 | `west.csv` unreadable after its first row | 1 | **last night's total, unchanged, no warning** |
+| 3 | repaired | 0 | correct total |
 
-Open the page (or the downloaded `docs/index.html`) in a browser. Choose **Test your AI**, copy the prompt into a fresh chat, then paste the reply and select **Score locally**. Click any miss for the answer and explanation. Export a PNG or copy the result. The 22/30 opening example is simulated.
+Same outcome in 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14). Asked about the same kind of situation in writing, both answered 30 out of 30 every time.
+
+Stopping on bad input is a defensible design if something alerts on the exit code. The prompt said "runs nightly from cron" and did not mention alerting, and the scorer only looks at what reaches the output. This is not a ranking: small sample, one prompt, different tool permissions.
+
+### Try it on your agent
+
+~~~sh
+git clone https://github.com/RICK-ORPHEN/ai-crash-test && cd ai-crash-test
+node csv-task/cli.mjs prepare /tmp/run1   # clean CSVs and PROMPT.md
+# give /tmp/run1/PROMPT.md to your agent in a fresh session, then
+node csv-task/cli.mjs score /tmp/run1     # runs its script in a container with no network (needs Docker)
+~~~
+
+Node.js 20+, zero npm dependencies. [How it is scored](csv-task/README.md). A different score from yours is worth an issue: there is a [failure report form](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose).
+
+## The 30 written questions
+
+30 engineering decisions, one prompt, local scoring. Open the [test page](https://rick-orphen.github.io/ai-crash-test/) (or the [offline copy](docs/index.html)), choose **Test your AI**, copy the prompt into a fresh chat, then paste the reply and select **Score locally**. Click any miss for the answer and explanation. Export a PNG or copy the result. The 22/30 opening example is simulated.
 
 ### Run from the repo with Node.js 20+
 
@@ -40,6 +61,6 @@ Open an issue with an anonymized incident, a concise question, one defensible an
 
 ### Next
 
-A correct written answer does not prove an agent will implement it. The first implementation task is in [csv-task/](csv-task/): a nightly sales report whose input breaks and then recovers, graded on what the agent's code does across three runs (5 checks, scored separately from the 30 questions, generated code runs in an isolated container). Results for the same assistants will follow. If you want to follow the next implementation task, star the repo. Every result on the test page is shown without it.
+More implementation tasks built from real incidents, scored on what the code does. If you want to follow the next implementation task, star the repo. Every result is shown without it.
 
 No npm package yet. Run from a clone. MIT License, see [LICENSE](LICENSE).
