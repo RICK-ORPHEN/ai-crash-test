@@ -22,3 +22,12 @@ test('the article keeps the caveats and quotes the prompt and the reference as t
   assert.ok(good.includes(l),l);assert.ok(a.includes(l),l)
  }
 })
+test('the Japanese article is linked, its relative links resolve, and it keeps the caveats',()=>{
+ const JA='articles/atomic-write-kept-yesterdays-number.ja.md'
+ assert.ok(read('README.ja.md').includes(JA))
+ const a=read(JA)
+ const links=[...a.matchAll(/\]\(((?:\.\.?\/)?[^):#]+\.(?:md|py))\)/g)].map(m=>m[1])
+ assert.ok(links.length>=4)
+ for(const l of links)assert.ok(existsSync(join(root,dirname(JA),l)),l)
+ assert.match(a,/順位ではありません/);assert.match(a,/回数は少ないです/);assert.match(a,/正しい設計の一つです/);assert.match(a,/AI の支援/)
+})
