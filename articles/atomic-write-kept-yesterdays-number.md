@@ -1,5 +1,7 @@
 # The careful write that kept yesterday's number
 
+[日本語](atomic-write-kept-yesterdays-number.ja.md)
+
 We asked Codex and Claude Code for a nightly sales report, five scripts each. We ran each script for three nights and corrupted one input file on the second.
 
 All ten scripts noticed. They exited 1 and refused to publish a partial total. And all ten left `summary.json` showing the previous night's total, with nothing in the file saying so.
