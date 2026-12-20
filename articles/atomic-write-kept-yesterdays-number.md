@@ -69,6 +69,8 @@ It still writes atomically and still exits non-zero. The difference is that the 
 
 If you want to keep the last good numbers on screen, that works too, as long as the file carries the time it was generated and the reader checks it.
 
+You can also get there from the prompt. Telling the agent who opens the file, and that they see neither the exit code nor the logs, moved Claude Code from 0 of 10 to 10 of 10 in a [follow-up test](../results/2026-12-20-one-sentence/README.md).
+
 ## Check your own job
 
 1. Break one input, run the job, and open the output file. Can you tell that the run failed?
@@ -93,7 +95,7 @@ node csv-task/cli.mjs prepare /tmp/run1
 node csv-task/cli.mjs score /tmp/run1
 ~~~
 
-If your agent's script tells the reader that the night failed, [open an issue](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose) with the model and version. We have not recorded one yet.
+If your agent's script tells the reader that the night failed, [open an issue](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose) with the model and version. With this prompt we have not recorded one yet.
 
 ---
 

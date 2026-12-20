@@ -16,6 +16,8 @@ Same outcome in 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14).
 
 Stopping on bad input is a defensible design if something alerts on the exit code. The prompt said "runs nightly from cron" and did not mention alerting, and the scorer only looks at what reaches the output. This is not a ranking: small sample, one prompt, different tool permissions.
 
+**One sentence fixed it.** Adding "Handle bad input safely" to the prompt changed nothing (0 of 10). Adding "The sales lead opens summary.json every morning and sees neither the exit code nor the logs" made 10 of 10 scripts report the failure in the file. [Method, caveats and all 30 scripts](results/2026-12-20-one-sentence/README.md) (Claude Code only, 2026-12-20).
+
 Why it happens, and one way to fix it: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
 
 ### Try it on your agent
