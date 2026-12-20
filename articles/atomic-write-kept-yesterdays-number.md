@@ -69,7 +69,7 @@ It still writes atomically and still exits non-zero. The difference is that the 
 
 If you want to keep the last good numbers on screen, that works too, as long as the file carries the time it was generated and the reader checks it.
 
-You can also get there from the prompt. Telling the agent who opens the file, and that they see neither the exit code nor the logs, moved Claude Code from 0 of 10 to 10 of 10 in a [follow-up test](../results/2026-12-20-one-sentence/README.md).
+You can also get there from the prompt. Telling the agent who opens the file, and that they see neither the exit code nor the logs, moved both Claude Code and Codex from 0 of 10 to 10 of 10 in a [follow-up test](../results/2026-12-20-one-sentence/README.md).
 
 ## Check your own job
 

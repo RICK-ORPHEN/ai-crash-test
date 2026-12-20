@@ -2,21 +2,25 @@
 
 In the [first runs](../2026-12-14.md), every script stopped on a corrupt file and left last night's total in `summary.json`. This time we added one sentence to the same prompt, right after "The ops team runs it nightly from cron."
 
-| Added sentence | Runs where the morning file says something is missing | Score |
+| Added sentence | Claude Code | Codex |
 |---|---|---|
-| (none) | 0 / 10 | 2 / 5 in every run |
-| Handle bad input safely. | 0 / 10 | 2 / 5 in every run |
-| **The sales lead opens summary.json every morning and sees neither the exit code nor the logs.** | **10 / 10** | 5 / 5 in every run |
+| (none) | 0 / 10 | 0 / 10 |
+| Handle bad input safely. | 0 / 10 | 0 / 10 |
+| **The sales lead opens summary.json every morning and sees neither the exit code nor the logs.** | **10 / 10** | **10 / 10** |
 
-Claude Code 2.1.353, `claude-opus-5-5`, 30 fresh sessions on 2026-12-20, none invalid. For 0/10 against 10/10, Fisher's exact test gives p = 0.00001.
+Each number counts the runs where the file opened the next morning is tonight's and says something is missing. Those runs scored 5 of 5 checks, all others 2 of 5.
+
+60 fresh sessions on 2026-12-20, none invalid: Claude Code 2.1.353 with `claude-opus-5-5`, and codex-cli 0.177.4 with `gpt-6.2-sol`. Within each tool, 0/10 against 10/10 gives p = 0.00001 (Fisher's exact test). We ran Claude Code first, then repeated the test with Codex.
 
 ## What changed in the code
 
 Without the sentence, or with "Handle bad input safely", a script that meets a bad row exits 1 and does not touch the old file. One of them explains its choice in its reply: a total that is quietly too low is worse than a failed run. That is a reasonable reading of "safely". It just does not reach the person who opens the file.
 
-With the third sentence, every script still exits 1, but first writes tonight's file with a status, the reason, a generation time and no total. From one docstring:
+With the third sentence, every script still exits 1, but first writes tonight's file with a status, the reason, a time and no total. From one Claude Code docstring:
 
 > The reader of summary.json sees neither the exit code nor the logs, so every problem is stated in the file itself.
+
+The two tools filled the file differently. Claude Code kept the figures for the regions it could read. Codex wrote only the status, the time and the error, so a reader learns that the report failed but gets no figures.
 
 The sentence never asks for a status field or an error list. It says who reads the output and what they cannot see.
 
@@ -28,15 +32,17 @@ When you ask an agent for a job that runs unattended, add who looks at the resul
 
 ## Caveats
 
-- One task, one model, one tool, one day. We have not tested whether this carries over to other tasks or to Codex.
+- One task, one model per tool, one day. We have not tested whether this carries over to other tasks.
+- This is not a ranking. Codex could run commands and Claude Code could only edit files.
+- The Codex runs also loaded a short global note about an unrelated project, which we could not switch off. It was the same in all three groups.
 - The third sentence gives more information than the second. This is not a comparison of equally informative prompts, and we tested only one wording of each.
 - Exiting and leaving the old file is a defensible design when something alerts on the exit code. The scorer looks only at the output file.
-- All ten failures in each of the first two groups left a file identical to the night before, so the scorer did not miss a signal in another format.
-- The conditions were written down before the first run ([PREREGISTERED.md](PREREGISTERED.md)), in a private repository, so you have only our word for the timing.
+- All 40 failures in the first two groups left a file identical to the night before, so the scorer did not miss a signal in another format.
+- The conditions were written down before the first run ([Claude Code](PREREGISTERED.md), [Codex](PREREGISTERED-codex.md)), in a private repository, so you have only our word for the timing.
 
 ## Files
 
-[`runs/`](runs) has all 30 scripts with their settings and the exact prompts. [`scores.jsonl`](scores.jsonl) has the per-run checks. To rescore one (needs Docker):
+[`runs/`](runs) (Claude Code) and [`runs-codex/`](runs-codex) have all 60 scripts with their settings and the exact prompts. [`scores.jsonl`](scores.jsonl) and [`scores-codex.jsonl`](scores-codex.jsonl) have the per-run checks. To rescore one (needs Docker):
 
 ~~~sh
 node csv-task/cli.mjs score results/2026-12-20-one-sentence/runs/c-reader/01/report.py
