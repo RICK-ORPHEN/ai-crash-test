@@ -4,6 +4,8 @@
 
 Codex 5回・Claude Code 5回（2026-12-14）。同じ種類の状況を文章で聞くと、どちらも毎回30問満点でした。壊れた入力で止まるのは、終了コードを見て通知する仕組みがあれば正しい設計の一つです。今回の指示は通知に触れていません。回数が少なく、使える道具の条件も違うため、2つのAIの順位ではありません。
 
+**指示に一文足すと直りました。** 「Handle bad input safely（悪い入力を安全に扱って）」では10回中0回。「The sales lead opens summary.json every morning and sees neither the exit code nor the logs（営業の責任者が毎朝このファイルを開く。終了コードもログも見ない）」では10回中10回、失敗がファイルに書かれました。[方法・注意・30本のコード](results/2026-12-20-one-sentence/README.md)（英語・Claude Code のみ・2026-12-20）
+
 なぜ起きるかと直し方：[AIに毎晩の集計を書かせて入力を1つ壊したら、10本中10本が昨日の数字を残した](articles/atomic-write-kept-yesterdays-number.ja.md)（[English](articles/atomic-write-kept-yesterdays-number.md)）
 
 詳しい結果と注意：[results/2026-12-14.md](results/2026-12-14.md) ／ 自分のAIで試す手順：[csv-task/README.md](csv-task/README.md)
