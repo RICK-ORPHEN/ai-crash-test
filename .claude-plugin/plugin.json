@@ -1,11 +1,21 @@
 {
   "name": "ai-crash-test",
+  "displayName": "AI Crash Test",
   "version": "0.1.0",
   "description": "Break one input of your own unattended job, in a copy, and see whether the output file tells its reader.",
   "author": {
-    "name": "RICK ORPHEN"
+    "name": "RICK ORPHEN",
+    "url": "https://github.com/RICK-ORPHEN"
   },
+  "homepage": "https://github.com/RICK-ORPHEN/ai-crash-test#check-your-own-job",
   "repository": "https://github.com/RICK-ORPHEN/ai-crash-test",
   "license": "MIT",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "keywords": [
+    "cron",
+    "data-quality",
+    "testing",
+    "batch-jobs",
+    "reports"
+  ]
 }

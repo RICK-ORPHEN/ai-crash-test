@@ -1,5 +1,6 @@
 {
   "name": "ai-crash-test",
+  "description": "A skill that checks whether an unattended job tells its reader when an input is broken.",
   "owner": {
     "name": "RICK ORPHEN"
   },

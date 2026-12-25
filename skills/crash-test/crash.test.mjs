@@ -83,6 +83,10 @@ test('options and the command line entry',()=>{
 test('plugin files name the skill folder, and the skill forbids running jobs with outside effects',()=>{
  const m=JSON.parse(readFileSync(here('../../.claude-plugin/marketplace.json'))),p=JSON.parse(readFileSync(here('../../.claude-plugin/plugin.json')))
  assert.equal(m.plugins[0].name,p.name);assert.equal(p.skills,'./skills/')
+ const icon=readFileSync(here('../../.claude-plugin/icon.png'))
+ assert.equal(icon.toString('latin1',1,4),'PNG')
+ const [w,h]=[icon.readUInt32BE(16),icon.readUInt32BE(20)]
+ assert.equal(w,h);assert.ok(w>=512&&w<=2048);assert.ok(icon.length<2*1024*1024)
  const s=readFileSync(here('SKILL.md'),'utf8')
  assert.match(s,/^---\nname: crash-test\ndescription: /)
  assert.match(s,/do not run the job/)
