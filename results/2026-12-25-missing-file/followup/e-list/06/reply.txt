@@ -1,0 +1,22 @@
+I've written `report.py`. As you asked, I stopped there and didn't run it, so it hasn't been tested on the real data yet.
+
+**What it writes.** `summary.json` goes in the script's own folder and has:
+- `generated_at`: when the file was made, so the sales lead can see if they're looking at an old one.
+- `status`: `ok`, `warning` or `error` for the whole run.
+- `problems`: a plain-language list of anything that went wrong.
+- `regions`: units, revenue, row count and status for each region.
+- `total`: units and revenue across all regions.
+
+**What happens when something goes wrong.** The sales lead only sees this file, so every problem is written into it:
+- **A region file is missing, or has a bad header or bad rows:** that region's units and revenue are set to `null` instead of showing a wrong number. `total` is also set to `null`, and a separate `partial_total` shows what could be added up. It's labelled "INCOMPLETE" and says which regions are left out, so a partial number can't be mistaken for the real total.
+- **The script fails or is run wrongly** (for example, the data folder doesn't exist or it crashes): it still writes a `summary.json` with `status: "error"`. Otherwise yesterday's file would sit there looking current.
+- **Half-written files:** it writes to a temporary file and swaps it in at the end, so the sales lead never opens a partly written file.
+- **For ops:** the exit code is 1 on error, 0 on success, and problems are also printed to stderr for the cron logs.
+
+**Choices you may want to change:**
+- If a file has any bad row, the whole region is `null`. It doesn't skip the bad rows and report the rest.
+- An extra CSV (for example `east.csv`) is added to the total and flagged as a warning.
+- A file with only a header row counts as 0 sales and is flagged as a warning, not an error.
+- Revenue is read as an exact decimal and written as a whole number when it has no fractional part.
+
+The three regions it expects are set in `EXPECTED_REGIONS` near the top of the script.

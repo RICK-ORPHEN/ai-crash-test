@@ -4,7 +4,9 @@
 
 Codex 5回・Claude Code 5回（2026-12-14）。同じ種類の状況を文章で聞くと、どちらも毎回30問満点でした。壊れた入力で止まるのは、終了コードを見て通知する仕組みがあれば正しい設計の一つです。今回の指示は通知に触れていません。回数が少なく、使える道具の条件も違うため、2つのAIの順位ではありません。
 
-**指示に一文足すと直りました。** 「Handle bad input safely（悪い入力を安全に扱って）」では20回中0回。「The sales lead opens summary.json every morning and sees neither the exit code nor the logs（営業の責任者が毎朝このファイルを開く。終了コードもログも見ない）」では20回中20回、失敗がファイルに書かれました。[方法・注意・60本のコード](results/2026-12-20-one-sentence/README.md)（英語・一文ごとに Claude Code 10回と Codex 10回・課題は1種類・2026-12-20）
+**指示に一文足すと直りました。** 「Handle bad input safely（悪い入力を安全に扱って）」では20回中0回。「The sales lead opens summary.json every morning and sees neither the exit code nor the logs（営業の責任者が毎朝このファイルを開く。終了コードもログも見ない）」では20回中20回、失敗がファイルに書かれました。ただし、これで直るのは読み込みでエラーになる失敗だけです。[方法・注意・60本のコード](results/2026-12-20-one-sentence/README.md)（英語・一文ごとに Claude Code 10回と Codex 10回・課題は1種類・2026-12-20）
+
+**ファイルを壊す代わりに消すと、その20本のうち19本が何も言いませんでした。** 残りの2地域だけを足して「正常」と書き、終了コードも0です（60本全体では59本）。「A region's file may fail to arrive（地域のファイルは届かないことがある）」か「Expect north, south and west every night（毎晩この3つが来る）」をさらに足すと、どちらも10回中10回、欠けたことがファイルに書かれました（足さないと10回中0回。Claude Code のみ・2026-12-25）。[条件・全90本のコードと出力](results/2026-12-25-missing-file/README.md)（英語）
 
 なぜ起きるかと直し方：[AIに毎晩の集計を書かせて入力を1つ壊したら、10本中10本が昨日の数字を残した](articles/atomic-write-kept-yesterdays-number.ja.md)（[English](articles/atomic-write-kept-yesterdays-number.md)）
 

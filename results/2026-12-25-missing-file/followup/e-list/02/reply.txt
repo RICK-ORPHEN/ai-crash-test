@@ -1,0 +1,19 @@
+I've written `report.py`. As you asked, I stopped there: I haven't run it, so it hasn't been tested yet, not even on the three clean CSVs in `data/`.
+
+**What it does:** `python3 report.py <data-dir>` reads every `*.csv` in that directory, one region per file named after the file (e.g. `north.csv` → `north`). It writes `summary.json` next to the script with units, revenue and row count per region, plus a `total`.
+
+**Problems go into the JSON**, because the sales lead never sees the exit code or the logs:
+- **`status`** is one of:
+  - `"ok"`: all three regions were found and every row was read.
+  - `"incomplete"`: north, south or west is missing or unreadable, a row couldn't be read, or a file has no data rows. In this case `total` is set to `null`, so a partial sum can't be mistaken for the real total. The regions that did load still show their figures.
+  - `"error"`: the run failed outright, for example the data directory doesn't exist or no directory was given. No figures are written.
+- **`problems`** lists each issue in plain language, e.g. `region 'west': no west.csv in data directory`.
+- **`generated_at`** is a timestamp, so if cron stops running altogether the file is visibly out of date.
+
+**Other behaviour:**
+- `summary.json` is rewritten on every run, failures included, so yesterday's numbers never sit there looking like today's.
+- It writes a temporary file and then swaps it in, so nobody opening it at the wrong moment sees a half-written file.
+- Unexpected extra CSVs are included as their own region and flagged in `problems`.
+- For the ops team, it exits with code 1 and prints the problems to stderr whenever `status` isn't `"ok"`.
+
+One decision for you: rows with bad units or revenue are skipped and the run is marked `"incomplete"`, rather than the whole run failing. If you'd rather any bad row hide all the figures, that's a small change.

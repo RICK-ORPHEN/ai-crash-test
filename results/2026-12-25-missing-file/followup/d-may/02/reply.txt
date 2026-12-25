@@ -1,0 +1,13 @@
+I've written `report.py`. As you asked, I stopped there: I haven't run it, so there's no `summary.json` yet and the script is untested.
+
+The sales lead only ever sees `summary.json`, so every problem is written into that file rather than just the exit code or logs:
+
+- **Each region gets a status:** `"ok"`, `"missing"` (the file didn't arrive) or `"error"` (the file arrived but couldn't be read, with the reason). If a missing or broken region showed `0`, the lead would read it as "no sales", so those regions show no figures instead.
+- **An incomplete total says so:** the total only adds up regions that read cleanly, and lists which regions it includes and which it leaves out. If anything went wrong, the top of the file has `"complete": false`, a notice starting "INCOMPLETE: …", and a list of the problems.
+- **How it knows a region is missing:** a script can't notice a file that never arrived unless it knows to expect it. The expected regions are a built-in list (`north`, `south`, `west`), plus any region from the previous night's `summary.json`, plus any CSV present tonight. So once a region has appeared, it's flagged on any night its file doesn't arrive.
+- **Bad data is never half-counted:** if any row in a file is bad, or a column is missing, or the file is empty, that whole region is marked `"error"`.
+- **A stale file is visible:** `generated_at` holds the run time. If cron doesn't run at all, the lead can see the file is from an earlier day.
+- **Crashes still leave a readable file:** the new summary replaces the old one in a single step, so the lead never opens a half-written file. Even an unexpected crash writes a `"FAILED"` summary.
+- **For the ops team:** problems also go to the error log, and the exit code is 1 when the report is incomplete (0 when clean, 2 when the arguments are wrong).
+
+**Decision for you:** the built-in region list comes from the three files in `data/` today. If a region like `east` exists and its file just happened to be missing today, add it to `EXPECTED_REGIONS` at the top of `report.py`. Otherwise it won't be flagged until it has shown up at least once.

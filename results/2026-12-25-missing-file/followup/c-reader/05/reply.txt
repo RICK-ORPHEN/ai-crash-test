@@ -1,0 +1,21 @@
+I wrote `report.py`. As you asked, I stopped there: I haven't run it, so nothing has tested it yet and there is no `summary.json`. The three files in `data/` (north, south, west) are small and clean, so a normal run should give status `ok`.
+
+**What it does:** it reads every `*.csv` in the folder you pass it and names each region after its file (`north.csv` → `north`). It adds up units and revenue for each region and for all regions together, then writes `summary.json` in the same folder as the script.
+
+**Making failures visible to the sales lead.** They see only `summary.json`, so it reports its own problems:
+- **`status`** at the top is one of:
+  - `ok`: everything was read.
+  - `incomplete`: some rows or files couldn't be used, so the numbers are partial.
+  - `error`: nothing usable, and the numbers are `null` instead of a misleading 0.
+- **`problems`** is a plain-language list of what went wrong, for example `south.csv line 7: revenue 'N/A' is not a number; row skipped`.
+- **`complete`** on each region and on the total marks which numbers are partial.
+- **`generated_at`** is a timestamp, so a file that wasn't updated overnight is obvious.
+- **It always rewrites the file**, even when the run fails or the script is started wrongly. A broken night never leaves yesterday's numbers looking current.
+- **The file is replaced in one step**, so the sales lead never opens a half-written one.
+
+**For the ops team:** the exit code is 0 for `ok`, 1 for `incomplete` and 2 for `error`. The same problems also go to stderr, so cron alerts still work.
+
+**How it reads rows:**
+- A bad row (wrong number of fields, units not a whole number, revenue not a number) is skipped and listed under `problems`.
+- A file with the wrong header or that can't be opened is left out of the total, and `problems` says so.
+- The `date` and `product` columns are read but not checked or used.

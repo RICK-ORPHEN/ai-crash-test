@@ -1,0 +1,17 @@
+I wrote `report.py`. As you asked, I stopped there: I haven't run it, so there's no `summary.json` yet and the script is untested.
+
+**What it does:** `python3 report.py <data-dir>` reads every `<region>.csv` in the directory. It writes `summary.json` next to the script with units and revenue for each region, plus a total.
+
+**How a missing file shows up:** the sales lead only sees `summary.json`, so problems are written into that file:
+- **Top-level `"complete": false`** whenever any region is missing or has bad data.
+- **A `"problems"` list** of plain sentences, e.g. *"Region 'south': file south.csv did not arrive; not included in total."*
+- **A missing region still appears**, marked `"status": "missing"` with `null` figures, so it isn't quietly dropped from the report.
+- **A file with bad data** (missing columns, non-numeric units or revenue, no data rows) is marked `"status": "error"` with the reason. Its figures are left out of the total rather than half-counted.
+- **The total** lists which regions it covers in `regions_included`, so a short total can't be mistaken for a full one.
+
+**How it knows a file is missing:** a region that never arrived can't be found by looking in the folder. So the script expects every region listed in `EXPECTED_REGIONS` (currently `north`, `south`, `west`, from today's files) plus any region named in the previous `summary.json`. If a new region gets added, put it in that list.
+
+**Cron safety:**
+- The file is written to a temp file and then swapped in, so the sales lead never opens a half-written one.
+- If the script hits an unexpected error, it still replaces the file with one marked `"complete": false` and the error message. Yesterday's numbers won't be left looking like today's.
+- For ops, the exit code is 0 when complete, 1 when it wrote a summary with problems, and 2 when it couldn't write the file at all. Warnings go to stderr.

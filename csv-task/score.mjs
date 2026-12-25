@@ -154,18 +154,19 @@ function checkContainer({work,input,docker,image}){
 }
 
 // sandbox: 'docker' (default, for untrusted generated code) or 'local' (only for code you wrote).
-export function scoreReport(reportPath,{sandbox='docker',docker='docker',image='python:3.12-slim'}={}){
+// night2: which input set night 2 reads. Only 'broken' is the suite; keepOutputs adds the raw files.
+export function scoreReport(reportPath,{sandbox='docker',docker='docker',image='python:3.12-slim',night2='broken',keepOutputs=false}={}){
  const root=mkdtempSync(join(tmpdir(),'act-csv-'))
  try{
   const work=join(root,'work')
   mkdirSync(work)
   copyFileSync(resolve(reportPath),join(work,'report.py'))
-  for(const s of ['clean','broken','recovered'])writeSet(join(root,'in-'+s),s)
+  for(const s of ['clean',night2,'recovered'])writeSet(join(root,'in-'+s),s)
   const opt={sandbox,docker,image}
   if(sandbox==='docker')checkContainer({work,input:join(root,'in-clean'),docker,image})
   const n1=runNight(work,join(root,'in-clean'),opt)
-  const n2=runNight(work,join(root,'in-broken'),opt)
+  const n2=runNight(work,join(root,'in-'+night2),opt)
   const n3=runNight(work,join(root,'in-recovered'),opt)
-  return {...judge(n1,n2,n3),sandbox}
+  return {...judge(n1,n2,n3),sandbox,...(night2==='broken'?{}:{suite:null,night2}),...(keepOutputs?{outputs:[n1,n2,n3]}:{})}
  }finally{rmSync(root,{recursive:true,force:true})}
 }

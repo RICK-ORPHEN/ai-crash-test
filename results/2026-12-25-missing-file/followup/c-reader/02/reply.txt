@@ -1,0 +1,14 @@
+I wrote `report.py` and haven't run it, since you asked me to stop after writing the file. That means there's no `summary.json` yet.
+
+The sales lead only ever sees `summary.json`, so any problem has to show up in that file, not just in the exit code or logs:
+
+- **Status field:** every run sets `"status"` to one of three values:
+  - `"ok"`: everything was read cleanly.
+  - `"incomplete"`: some rows or files were skipped, so the numbers are partial. Each one is listed in `"problems"` with its file and line number.
+  - `"failed"`: no usable data, for example a missing directory, no CSV files, or an unexpected error. In this case `"regions"` is empty and `"total"` is `null`, so a zero can't be mistaken for a real figure.
+- **Always rewritten:** the file is replaced on every run, including failed runs, and includes a `"generated_at"` time. If the job breaks, yesterday's numbers don't stay in place looking current.
+- **Safe replacement:** the new file is written to a temporary file first and then swapped in. If the job crashes partway, the sales lead never sees a half-written file.
+- **Per region:** you get `units`, `revenue` and `rows` (the number of rows counted), plus a `total` for units and revenue.
+- **For ops:** the exit code is 0 only when the status is `"ok"`, otherwise 1. Problems are also printed to stderr for the cron logs.
+
+The three CSVs in `data/` (north, south, west) all have the expected header and clean rows.

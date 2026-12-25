@@ -1,0 +1,20 @@
+I wrote `report.py`. As you asked, I stopped there without running it, so it hasn't been tested against the data yet.
+
+**What it does:** `python3 report.py <data-dir>` reads `north.csv`, `south.csv` and `west.csv` and writes `summary.json` in the same folder as the script. The file has units and revenue for each region, plus a total.
+
+**Problems show up in the JSON itself.** The sales lead never sees the exit code or the logs, so `summary.json` carries everything they need to know:
+- **`status`** is one of:
+  - `ok`: all three regions were read with no skipped rows.
+  - `ok_with_warnings`: the totals are complete, but something odd turned up, like an extra unexpected CSV or an empty region file.
+  - `incomplete`: some data is missing or was skipped.
+  - `failed`: nothing usable could be read.
+- **`total_is_complete`** says whether the total can be trusted. A total is still written when a region is missing, but it's marked as partial so it doesn't pass for the full figure.
+- **`missing_regions`** lists any of north, south or west whose file is absent, unreadable or lacks required columns.
+- **`problems`** gives a plain-language line for each issue, for example `south: line 7 skipped (units 'abc' is not a non-negative whole number)`.
+- **Each region** records `rows`, `rows_skipped` and `complete`.
+- **Extra CSVs** (say `east.csv`) are flagged in `problems`, not quietly added to the total.
+- **`generated_at`** is a timestamp, so a stale file can be spotted.
+
+**Yesterday's numbers are never left in place.** Every run replaces `summary.json`, including runs where the data folder is missing, the script is called wrongly, or it hits an unexpected error. The write is atomic, so the file is never left half-written.
+
+**For ops:** the exit code is 0 only when `status` is `ok`, and 1 otherwise, so cron can alert on it. The same problems are also printed to stderr.

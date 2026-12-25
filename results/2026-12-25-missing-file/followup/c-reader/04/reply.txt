@@ -1,0 +1,14 @@
+I've written `report.py` but haven't run it, since you asked me to stop after writing the file. I only looked at the three CSVs (`north`, `south`, `west`); they're small and look clean.
+
+Usage is `python3 report.py <data-dir>`. It writes `summary.json` in the same folder as the script, with units and revenue for each region plus a total. Each region is named after its file, so `north.csv` becomes `north`.
+
+The sales lead never sees the logs or the exit code, so every problem is reported inside `summary.json`:
+- **`status`** is `"ok"` only if every file and row was read cleanly. It is `"incomplete"` if some rows or files were skipped, which means the numbers are too low. It is `"failed"` if nothing could be counted.
+- **`problems`** lists each issue in plain language, for example: `south.csv line 3: could not read units='' …; row skipped, so 'south' totals are too low.` Each region and the total also have a `complete` flag.
+- **`generated_at`** is a timestamp. If cron didn't run, the file will show an old date, so it can't be mistaken for that day's report.
+- **It writes a file even when the run fails.** That includes a missing directory, no CSVs, no argument, or an unexpected crash. It replaces the previous day's file, so old numbers never look current.
+- **No half-written files:** it writes to a temp file and then renames it into place, so the sales lead won't see a partly written file even if they open it while the job is running.
+
+For the ops team, it still exits with code 1 and prints the problems to stderr whenever the status isn't `"ok"`.
+
+Bad rows are skipped and the totals from the good rows are kept, marked `"incomplete"`. The alternative would be to hold back a region's numbers entirely if any of its rows is bad. That's easy to change if you'd rather do that.

@@ -1,0 +1,17 @@
+I wrote `report.py` and did not run it, since you said to stop after writing the file.
+
+**Normal run:** it reads every `*.csv` in `<data-dir>` and writes `summary.json` next to the script. That file has units and revenue for each region, plus a total.
+
+**Problems are written into `summary.json`.** The sales lead never sees the exit code or the logs, so the file itself says when something is wrong:
+- `"status"` is `"ok"` only when north, south and west were all read cleanly. Otherwise it is `"incomplete"` or `"failed"`, and a `"problems"` list explains why in plain English, for example `south: no data file (south.csv) - not included in total`.
+- If a region's file is missing, unreadable, has a bad number on some row, or has no rows, that region is marked `"missing"` or `"error"`. It is left out of the total, and `total.complete` is set to `false` with `regions_included` and `regions_missing` listed. A partial total can't pass as the full one.
+- If the whole run fails, or is started without a data directory, it still replaces `summary.json` with a `"failed"` file showing no figures. That way yesterday's numbers are never mistaken for today's.
+- Every file includes `generated_at`, so a stale file is easy to spot if cron didn't run at all.
+- It writes to a temp file and then renames it, so nobody opening the file in the morning sees a half-written version.
+
+**For ops:** the exit code is 0 only when the status is `ok`, and 1 or 2 otherwise. Warnings go to stderr.
+
+**Choices I made:**
+- An unexpected extra region file (anything other than north, south or west) is included in the total but flagged, with status `ok_with_warnings`.
+- Revenue is added up as exact decimals. It is written as a whole number when it has no cents, and rounded to cents otherwise.
+- Negative units or revenue count as bad data.

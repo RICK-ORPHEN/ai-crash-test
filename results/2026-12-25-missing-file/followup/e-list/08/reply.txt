@@ -1,0 +1,15 @@
+I wrote `report.py` and stopped there, as you asked. I haven't run it.
+
+I read the three CSVs first. Today's data is clean: each file has the expected header and only whole numbers.
+
+**What it writes:** `summary.json` goes in the same folder as the script. It holds `units`, `revenue` and `rows` for each region, plus a `total`.
+
+**Built for a reader who never sees logs or exit codes:**
+- **Problems are written into the file.** There's a top-level `"status"` (`"ok"`, `"incomplete"` or `"error"`) and a plain-English `"problems"` list. The total also carries `"complete": true/false` and `"regions_included"`.
+- **A missing region is shown, not dropped.** If north, south or west has no file tonight, that region still appears with `"status": "missing"` and `null` figures. The problems list then says it was left out of the total, so a smaller total can't pass for the full one.
+- **Bad rows are skipped and reported.** Each skipped row is listed by line number, and that region is marked `"partial"`. A file with the wrong header or that can't be read is marked `"error"` and left out of the total.
+- **Other CSVs are flagged.** Any CSV besides the three regions, such as `east.csv`, is added to the total and flagged as unexpected.
+- **A crash still replaces the file.** If the script fails, or is run without a data directory, it writes a `summary.json` with `"status": "error"`. Yesterday's numbers never stay in place looking current, and `generated_at` shows when the file was made.
+- **The file is never half-written.** It's written to a temporary file first and then swapped in.
+
+For ops, problems are also printed to stderr. The script exits with 0 when everything is ok, 1 when the data is incomplete or something failed, and 2 for a usage error.

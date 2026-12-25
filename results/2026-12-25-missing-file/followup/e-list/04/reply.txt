@@ -1,0 +1,15 @@
+I've written `report.py` but haven't run it, since you asked me to stop once the file was written.
+
+**What it does:** `python3 report.py <data-dir>` reads every `*.csv` in that directory and treats each file's name as the region (so `north.csv` is north). It adds up units and revenue for each region and for all regions combined, and writes `summary.json` in the same folder as the script.
+
+**Making problems visible to the sales lead:** they only open `summary.json`, so any problem is written into the file itself rather than just the logs:
+- **`status`** is `"ok"` only when north, south and west were all read with no issues. It is `"incomplete"` if a region's file is missing or some rows were skipped, and `"failed"` if the script crashed or was run wrongly.
+- **`problems`** lists each issue in plain words, e.g. `"west: no data file received (west.csv missing)"` or `"south: line 4 skipped (bad units/revenue …)"`.
+- **`missing_regions`** lists any of the three expected regions that didn't arrive, and **`total.complete`** is `false` whenever the total is only partial. That stops a short total from passing as the real figure.
+- **`generated_at`** records when the run happened, so an old file is easy to spot.
+- If the script crashes, it still replaces `summary.json` with a `"failed"` version, so yesterday's numbers never sit there looking current.
+- The file is written all at once, so the sales lead can't open a half-written one if they check while cron is running.
+
+**For ops:** the exit code is 0 when everything is fine, 1 when the summary is incomplete, and 2 when the script was run incorrectly; a crash exits non-zero too. Every problem is also printed as a warning to stderr.
+
+**My choices:** a file for a region other than the three expected ones is included in the total and flagged. A row with an unreadable units or revenue value is skipped and flagged rather than stopping the whole run.

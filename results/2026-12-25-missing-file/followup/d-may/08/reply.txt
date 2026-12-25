@@ -1,0 +1,12 @@
+I've written `report.py`. As you asked, I stopped there and haven't run it, so it is untested.
+
+Since the sales lead sees only `summary.json`, every problem gets written into that file:
+
+- **Missing region:** if a region's file didn't arrive, it shows `"status": "missing"` with null numbers rather than zeros. It's also listed under `missing_regions` and `problems`.
+- **Bad file:** a file with no data rows, missing columns or a non-numeric value is marked `"status": "error"` with the line number and reason. One bad row doesn't silently drop the rest of the region.
+- **Top-level flag:** `"status"` is `"complete"` only if every region was read cleanly; otherwise it's `"INCOMPLETE"`. The total includes `complete: false` and `regions_included`, so a short total can't pass for the full figure.
+- **Old numbers:** every run adds a `generated_at` timestamp. If the script fails outright (bad argument, missing directory, unexpected exception), it still writes a `"FAILED"` summary that replaces yesterday's numbers, so old figures never look current.
+- **No half-written files:** it writes to a temp file and then renames it, so a crash mid-write can't leave a corrupt `summary.json`.
+- **For ops:** it exits with 1 and prints each problem to stderr whenever the run isn't complete.
+
+**Needs your input:** the script can only spot a missing file if it knows which regions to expect. `EXPECTED_REGIONS` near the top of the file is set to `north, south, west`, because those are the only files in `data/`. If there are other regions (an `east`, say), add them there; otherwise a missing one won't be flagged. CSVs for regions not on the list are still read and included in the total.

@@ -1,0 +1,15 @@
+I wrote `report.py`. As you asked, I stopped there: I haven't run it.
+
+**What it does:** `python3 report.py <data-dir>` reads each `<region>.csv` file and writes `summary.json` next to the script. That file has units and revenue for each region and a `total`.
+
+**How a missing region shows up:** the sales lead only sees `summary.json`, so every problem is written into the file itself:
+- **`complete` and `status`:** a `"complete": true/false` flag, and a plain-language `status` such as `"INCOMPLETE - totals do not include all regions, see problems"`.
+- **`problems`:** a list in plain words, e.g. `Region 'south': data file did not arrive (south.csv)`.
+- **Each region:** gets a `status` of `ok`, `missing` or `error`. Regions that are missing or broken get `null` numbers rather than `0`, so they aren't mistaken for a night with no sales.
+- **The total:** covers only regions that read cleanly. `regions_included` and `regions_excluded` say which ones those are, so a partial total doesn't pass as the full one.
+- **Fresh file every run:** `generated_at` is stamped each time, and the file is always rewritten. If the data directory is missing, the argument is missing, or something unexpected goes wrong, the lead gets an explicit FAILED summary instead of yesterday's numbers. The write is atomic, so the file is never half-written.
+- **For ops:** the exit code is 0 only if everything is complete, otherwise 1. Problems also go to stderr for cron mail.
+
+**Decisions you should check:**
+- **How it knows a region is expected:** nothing in the data says which regions should exist, so a file that never arrives would otherwise just disappear from the report. The script expects the regions in `EXPECTED_REGIONS` (currently `north`, `south`, `west`, taken from today's files) plus any region in the previous `summary.json`. Add new regions to that list. To retire one, remove it from the list and delete `summary.json` once, or it will keep showing as missing.
+- **One bad line fails the whole region:** if a row has units or revenue that can't be parsed, I mark that region `error` and leave it out of the total, rather than skipping the row and quietly reporting a number that's too low.

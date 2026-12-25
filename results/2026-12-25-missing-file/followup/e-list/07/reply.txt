@@ -1,0 +1,16 @@
+I wrote `report.py`. As you asked, I stopped there, so I haven't run it — not even a syntax check — and no `summary.json` exists yet.
+
+The sales lead only sees `summary.json`, so any problem is written into that file rather than just the logs or exit code:
+
+- **`status`** is `"ok"` only when north, south and west were all read with no errors. Otherwise it's `"incomplete"`, and a **`problems`** list says what went wrong in plain language. For example: `west: no west.csv found; region NOT included in total`, or which line had bad units or revenue.
+- **When something goes wrong:**
+  - A missing or unreadable region file is left out of the total and flagged.
+  - A bad row is skipped and flagged with its line number.
+  - An extra file such as `east.csv` is included in the total and flagged.
+- **`generated_at`** is a UTC timestamp, so a file left over from a night when cron didn't run can be spotted as old.
+- **The whole run fails** (no argument given, unreadable data directory, unexpected crash): it still writes a fresh `summary.json` with status `incomplete`, so yesterday's numbers don't look like today's.
+- **Safe overwriting:** the file is written to a temp file and then renamed into place, so the sales lead never opens a half-written one.
+- **Revenue** is added up as exact decimals (no rounding drift), and written as a whole number when it is one.
+- **For ops:** the exit code is non-zero whenever the status is `incomplete`, and each problem also goes to stderr as a warning.
+
+The output looks like this: `{"generated_at", "data_dir", "status", "problems", "regions": {"north": {"units", "revenue"}, ...}, "total": {"units", "revenue"}}`.

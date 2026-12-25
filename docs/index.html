@@ -16,7 +16,7 @@
 <label><input type="radio" name="arm" id="arm0" checked><span>Nothing</span><b class="bad">0 of 20</b></label>
 <label><input type="radio" name="arm" id="arm1"><span>“Handle bad input safely.”</span><b class="bad">0 of 20</b></label>
 <label><input type="radio" name="arm" id="arm2"><span>“The sales lead opens summary.json every morning and sees neither the exit code nor the logs.”</span><b><i>20 of 20</i></b></label>
-<p>Scripts whose file reported the failure. 10 Claude Code and 10 Codex runs per row, one task, 2026-12-20. Not a ranking.</p></article>
+<p>Scripts whose file reported the failure. 10 Claude Code and 10 Codex runs per row, one task, 2026-12-20. Not a ranking.</p><p>Remove the file instead of corrupting it, and 19 of those last 20 say nothing. <a href="https://github.com/RICK-ORPHEN/ai-crash-test/blob/main/results/2026-12-25-missing-file/README.md">What fixed that</a></p></article>
 <article aria-live="polite"><small>SUMMARY.JSON, THE NEXT MORNING</small><pre id="file"></pre><p id="says"></p></article></section>
 <h2>Try it on your own agent</h2>
 <pre id="cmd">git clone https://github.com/RICK-ORPHEN/ai-crash-test && cd ai-crash-test
@@ -81,7 +81,7 @@ function grade(input){
 }
 const demo=Object.fromEntries(cases.map((c,i)=>[c.id,[1,5,6,10,12,17,23,26].includes(i)?c.wrong:c.key]))
 
-let result={"suite":"decision-0.1","mode":"demo","pass":[true,false,true,true,true,false,false,true,true,true,false,true,false,true,true,true,true,false,true,true,true,true,true,false,true,true,false,true,true,true],"date":"2026-12-25T03:15:46.144Z"}
+let result={"suite":"decision-0.1","mode":"demo","pass":[true,false,true,true,true,false,false,true,true,true,false,true,false,true,true,true,true,false,true,true,true,true,true,false,true,true,false,true,true,true],"date":"2026-12-25T03:53:56.534Z"}
 if(location.protocol==='https:' && location.hostname==='rick-orphen.github.io')elRepo();function elRepo(){document.getElementById('repo').innerHTML='<a style="color:#c1fa66" href="https://github.com/RICK-ORPHEN/ai-crash-test">Source on GitHub ↗</a> · <a style="color:#c1fa66" href="https://github.com/RICK-ORPHEN/ai-crash-test/blob/main/results/2026-12-14.md">What 10 agent-written scripts did when an input broke ↗</a>'}
 const el=id=>document.getElementById(id)
 let all=false

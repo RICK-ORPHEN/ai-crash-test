@@ -1,0 +1,14 @@
+I've written `report.py`, but I haven't run it, since you asked me to stop after writing the file. That means there's no `summary.json` yet, and the script is untested.
+
+Because the sales lead only ever sees `summary.json`, the script puts every problem into that file rather than only into the exit code or logs:
+
+- **Top-level `status`** is `"ok"` only when north, south and west were all read cleanly. Otherwise it reads `"INCOMPLETE - see problems"`, followed by a plain-language `problems` list.
+- **A missing region** still appears in the file, with `"status": "missing"` and `null` numbers instead of a misleading 0. The total then shows `"complete": false` and lists `regions_included`, so a total built from two regions can't be mistaken for all three.
+- **Bad rows** (non-numeric units or revenue) are skipped and counted, and the line numbers are listed. That region is marked `"partial"`.
+- **Empty or unreadable files** are flagged as `"empty"` or `"error"` and left out of the total.
+- **Extra CSVs** (any region besides the three) are counted and also flagged, so nothing is added silently.
+- **`generated_at`** is a timestamp, so a stale file is easy to spot.
+- **If the script crashes,** it still replaces `summary.json` with a `"FAILED"` summary, so yesterday's numbers never sit there looking like today's.
+- **Partly written files:** it writes to a temp file and then swaps it in, so the sales lead never opens a half-written file.
+
+For the ops team, it still exits with a non-zero code and prints the problems to stderr whenever the summary isn't complete.

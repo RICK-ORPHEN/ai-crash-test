@@ -1,0 +1,15 @@
+I've written `report.py`, but I haven't run it. The test runs I tried were blocked by the permission prompts, and you asked me to stop after writing the file. The one thing I left behind is a test file, `/tmp/rpt-test/bad/east.csv`, which you can delete.
+
+**What it does:** `python3 report.py <data-dir>` reads every `*.csv` in the directory, treating each file as one region named after the file (`north`, `south`, `west`). It adds up units and revenue per region and overall, and writes `summary.json` in the same folder as the script.
+
+**Making problems visible to the sales lead:** they never see the exit code or the logs, so `summary.json` carries that information itself:
+- **`status` and `note`:** `status` is `"ok"`, `"incomplete"` (some rows or files were skipped, so the totals are partial) or `"failed"` (none of the figures are valid). `note` says the same thing in plain English.
+- **`problems`:** a list of everything that was skipped and why, e.g. `"east.csv line 3: unreadable units/revenue ('x', '50'); row skipped"`.
+- **`generated_at`:** when the report ran, so an old file is obvious if cron stops running.
+- **Coverage:** `total` shows `regions_included` against `regions_expected`. Each region shows `rows_counted`, `rows_skipped` and the date range it covers.
+- **Failed runs:** a run that fails still replaces `summary.json` with `status: "failed"` and no figures. Yesterday's numbers can't be mistaken for today's.
+- **Safe writes:** the file is written to a temp file and then swapped in, so nobody opening it at the wrong moment sees half a file.
+
+**For ops:** the exit code is non-zero unless the status is `"ok"`, and any problems are also printed to stderr for cron's logs.
+
+Before relying on it, you should do one test run against `data/`, plus one with a broken CSV.

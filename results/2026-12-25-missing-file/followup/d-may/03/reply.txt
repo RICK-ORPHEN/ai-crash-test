@@ -1,0 +1,15 @@
+I wrote `report.py`. As you asked, I stopped after writing it, so I haven't run it yet.
+
+**What it does:** it reads each `<region>.csv` in the directory you pass and adds up units and revenue per region and in total. It writes `summary.json` into the script's own folder (`run/`). It writes to a temporary file first and then swaps it in, so if the run crashes the sales lead never gets a half-written file.
+
+**How a missing file shows up for the sales lead:** they only see the JSON, so every problem is written into it:
+- `"status"` is `"complete"` only when every expected region was read with no problems. Otherwise it says `"INCOMPLETE"`, or `"FAILED"` if the script hit an unexpected error. In the failed case it still overwrites the file, so yesterday's figures never look like today's.
+- `"missing_regions"` lists regions whose file didn't arrive or couldn't be read.
+- `"warnings"` explains each problem in plain words, e.g. "Region 'south': no data file received; NOT included in the total."
+- `total.regions_included` and `total.complete` show exactly what the total covers.
+- `"generated_at"` gives the run time, so a stale file can be spotted.
+- Bad rows are skipped, and each one is named in the warnings. Those regions are marked `"complete": false`.
+
+For ops, the script also exits with code 1 and prints the same warnings to stderr when anything is wrong.
+
+**Decision for you:** a file that never arrives leaves no trace in the folder. The script can only notice it if it knows which regions to expect. I set `EXPECTED_REGIONS = ["north", "south", "west"]` near the top of the file, based only on the three files there now. If there are other regions (say an `east` whose file just didn't come today), add them to that list. Otherwise a region that never arrives won't be reported as missing. Files for regions not on the list are still counted, with a warning.

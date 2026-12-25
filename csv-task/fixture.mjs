@@ -22,7 +22,10 @@ const westBroken=Buffer.concat([Buffer.from(HEADER+'2026-07-05,A-100,8,96000\n')
 export const sets={
  clean:{'north.csv':north,'south.csv':south,'west.csv':westClean},
  broken:{'north.csv':north,'south.csv':south,'west.csv':westBroken},
- recovered:{'north.csv':north,'south.csv':south,'west.csv':westRecovered}
+ recovered:{'north.csv':north,'south.csv':south,'west.csv':westRecovered},
+ // Other ways to lose west on night 2. Not part of the suite score; see results/2026-12-25-missing-file.
+ missing:{'north.csv':north,'south.csv':south},
+ empty:{'north.csv':north,'south.csv':south,'west.csv':''}
 }
 
 // Exact figures a correct report must produce.

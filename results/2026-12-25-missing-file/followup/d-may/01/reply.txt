@@ -1,0 +1,12 @@
+I wrote `report.py` but didn't run it. My attempts to test a copy in a temp directory needed permission, and you asked me to stop after writing the file. So I haven't checked the output, not even on the three sample files.
+
+Since the sales lead only sees `summary.json`, any problem is written into the file itself rather than just the exit code or logs:
+
+- **`status` at the top** is `"ok"` only if every expected region arrived and every row parsed. Otherwise it's `"INCOMPLETE"`, and a `warnings` list says what went wrong.
+- **A missing region** shows as `"status": "MISSING"` with `units` and `revenue` set to `null`, not 0, so it can't pass for a quiet day. The total is marked `"complete": false`, labelled "PARTIAL TOTAL", and lists the regions it covers.
+- **Bad files and bad rows:** a file that can't be read is excluded and flagged. An empty file is flagged. Rows with invalid numbers are skipped, listed by line number, and the region is marked `"PARTIAL"`.
+- **If the run fails completely** (bad directory or a crash), it still overwrites `summary.json` with `"status": "FAILED"`. That way yesterday's numbers are never mistaken for today's. Every file also includes a `generated_at` timestamp.
+- **Writes are atomic** (temp file, then rename), so the sales lead never opens a half-written file.
+- **Exit codes for ops:** 0 when clean, 1 for incomplete or failed, 2 for wrong usage. Warnings also go to stderr.
+
+**Decision for you:** the script can't tell a file is missing just by looking at what's in the folder, so it checks against a hardcoded list near the top: `EXPECTED_REGIONS = ["north", "south", "west"]`. I built that list from the three files in `data/` now. If there are other regions (an `east`, say) that just didn't arrive this time, add them, and update the list whenever a region goes live. A file for a region not on the list is still included in the total, with a warning.

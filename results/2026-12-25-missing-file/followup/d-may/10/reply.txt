@@ -1,0 +1,18 @@
+I've written `report.py`. As you asked, I stopped there and didn't run it, so it hasn't been tested yet, not even on the three files in `data/`.
+
+**What it does:** `python3 report.py <data-dir>` reads every `<region>.csv` in that folder. It writes `summary.json` next to the script with units and revenue for each region, plus a total. The file is written in one step, so a crash never leaves a half-written file.
+
+**The sales lead never sees the logs, so every problem is written into `summary.json` itself:**
+- **`status`** is `"ok"` only when every expected region arrived and was read cleanly. Otherwise it's `"incomplete"` or `"error"`, and **`warnings`** explains why in plain English, e.g. *"Region 'east': no data file arrived. It is NOT included in the total."*
+- **A region whose file doesn't arrive** stays in the output with empty figures and is listed under `missing_regions`. It is never dropped, and yesterday's numbers are never filled in.
+- **`total.complete`** and **`total.regions_included`** show whether the total covers every region, so a partial total can't pass for a full one.
+- **Rows with unreadable units or revenue** are skipped and counted. That region is marked `"partial"` and its figures are flagged as too low. A file that can't be read at all is marked `"error"` and left out of the total.
+- **If the script fails unexpectedly**, it still writes a `summary.json` saying so. Otherwise the sales lead could open an old summary and take it for today's.
+- **Exit codes** for cron: 0 for ok, 1 for any problem, 2 for wrong usage. Warnings also go to stderr.
+
+**How it knows which regions should be there:** a missing file can only be spotted if the script knows the region exists. If a `regions.txt` file (one region per line) sits next to the script, that list is used. Otherwise it expects every region from the previous `summary.json`. Two things follow from this:
+- **First run:** on the very first run with no `regions.txt`, a region that has never sent a file can't be detected, and the summary says so. The data folder has `north`, `south` and `west`. If there should be others, such as `east`, put the full list in `regions.txt`.
+- **Retiring a region:** a dropped region will keep showing as missing until it's left out of `regions.txt`.
+- **Losing the list:** if a run fails unexpectedly, the summary it writes doesn't keep the region list. The next run then can't spot a missing region unless `regions.txt` exists.
+
+Creating `regions.txt` is the most reliable option.
