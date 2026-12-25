@@ -9,7 +9,7 @@ const skip=spawnSync('python3',['--version']).error&&'python3 not available'
 const N={units:33,revenue:426000},S={units:21,revenue:201500},W={units:17,revenue:154500}
 const full=JSON.stringify({regions:{north:N,south:S,west:W},total:{units:71,revenue:782000}})
 const rest={regions:{north:N,south:S},total:{units:54,revenue:627500}}
-const run=(name,night2)=>{const r=scoreReport(ref(name),{sandbox:'local',night2});return [outcome(r.outputs[0].raw,r.outputs[1].raw),r.exits[1]]}
+const run=(name,night2)=>{const r=scoreReport(ref(name),{sandbox:'local',night2,keepOutputs:true});return [outcome(r.outputs[0].raw,r.outputs[1].raw),r.exits[1]]}
 
 test('each outcome is reached by the file the reader would open',()=>{
  const o=x=>outcome(full,typeof x==='string'||x===null?x:JSON.stringify(x))

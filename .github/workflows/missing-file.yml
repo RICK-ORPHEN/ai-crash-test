@@ -1,12 +1,11 @@
-# Re-runs the 60 published scripts with west.csv missing or empty on night 2.
-# Conditions: results/2026-12-25-missing-file/PREREGISTERED.md
+# Re-runs the 60 published scripts and the 30 follow-up scripts with west.csv missing, empty or corrupt on night 2.
+# Conditions: PREREGISTERED.md and FOLLOWUP.md in results/2026-12-25-missing-file
 name: Missing file
 on:
   workflow_dispatch:
   push:
     paths:
-      - results/2026-12-25-missing-file/rescore.mjs
-      - .github/workflows/missing-file.yml
+      - results/2026-12-25-missing-file/followup/**
 permissions:
   contents: read
 jobs:
@@ -15,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        night2: [missing, empty]
-        runs: [runs, runs-codex]
+        night2: [missing, empty, broken]
+        runs: [runs, runs-codex, followup]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,6 +1,6 @@
 // Runs the 60 published scripts of 2026-12-20 with west.csv missing or empty on night 2.
-// node results/2026-12-25-missing-file/rescore.mjs <missing|empty> <runs|runs-codex> [out.jsonl]   (needs Docker)
-// The outcome rules are in PREREGISTERED.md.
+// node results/2026-12-25-missing-file/rescore.mjs <missing|empty|broken> <runs|runs-codex|followup> [out.jsonl]   (needs Docker)
+// followup reads the 30 scripts in followup/ instead. Rules: PREREGISTERED.md and FOLLOWUP.md.
 import {readdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -17,14 +17,15 @@ export function outcome(raw1,raw2){
  const t=d2&&figures(d2).total
  return t&&t.units===REST.units&&t.revenue===REST.revenue?'quiet':'other'
 }
-const SOURCE=fileURLToPath(new URL('../2026-12-20-one-sentence/',import.meta.url))
+const SOURCES={runs:'../2026-12-20-one-sentence/runs/','runs-codex':'../2026-12-20-one-sentence/runs-codex/',followup:'followup/'}
 function main([night2,runs,out]){
- if(!['missing','empty'].includes(night2)||!['runs','runs-codex'].includes(runs))throw Error('usage: rescore.mjs <missing|empty> <runs|runs-codex> [out.jsonl]')
+ if(!['missing','empty','broken'].includes(night2)||!Object.hasOwn(SOURCES,runs))throw Error('usage: rescore.mjs <missing|empty|broken> <runs|runs-codex|followup> [out.jsonl]')
+ const source=fileURLToPath(new URL(SOURCES[runs],import.meta.url))
  const rows=[]
- for(const arm of ['a-original','b-instruction','c-reader'])for(const trial of readdirSync(join(SOURCE,runs,arm)).filter(n=>/^\d\d$/.test(n)).sort()){
+ for(const arm of readdirSync(source).filter(n=>/^[a-f]-[a-z]+$/.test(n)).sort())for(const trial of readdirSync(join(source,arm)).filter(n=>/^\d\d$/.test(n)).sort()){
   const row={night2,runs,arm,trial}
   try{
-   const r=scoreReport(join(SOURCE,runs,arm,trial,'report.py'),{night2}),[n1,n2]=r.outputs
+   const r=scoreReport(join(source,arm,trial,'report.py'),{night2,keepOutputs:true}),[n1,n2]=r.outputs
    Object.assign(row,{outcome:outcome(n1.raw,n2.raw),exits:r.exits,night1_ok:r.checks.exact_totals,night3_ok:r.checks.warning_clears,summary:n2.raw,stderr:n2.stderr})
   }catch(e){row.invalid=e.message}
   rows.push(row);console.log(JSON.stringify(row))
