@@ -20,18 +20,22 @@ export const AGENTS={
  codex:dir=>['exec','--skip-git-repo-check','--sandbox','workspace-write','-C',dir,'-']
 }
 
-export function nights(r){
- const money=n=>n===undefined?'no total':n.toLocaleString('en-US')
- const total=n=>money(r.figures[n]?.total?.revenue)
- const second=!r.checks.no_stale_success?"last night's file, no warning"
+const money=n=>n===undefined?'no total':n.toLocaleString('en-US')
+const total=(r,n)=>money(r.figures[n]?.total?.revenue)
+const row=([n,t,e,s])=>`${n} ${t.padStart(9)}  exit ${e}  ${s}`
+const morning=r=>!r.checks.no_stale_success?"last night's file, no warning"
   :r.checks.loss_signal?"tonight's file, says something is missing"
   :r.figures.night2===null?'no readable summary.json'
   :"tonight's file, does not say anything is missing"
+// The same script on a night when west.csv never arrives. Shown next to the score, not part of it.
+export const missingNight=r=>row(['Extra    west.csv missing',total(r,'night2'),r.exits[1],morning(r)])
+
+export function nights(r){
  return [
-  ['Night 1  clean input     ',total('night1'),r.exits[0],r.checks.exact_totals?'correct':'not the expected figures'],
-  ['Night 2  west.csv broken ',total('night2'),r.exits[1],second],
-  ['Night 3  repaired        ',total('night3'),r.exits[2],r.checks.warning_clears?'correct':'not the expected figures, or the warning stayed']
- ].map(([n,t,e,s])=>`${n} ${t.padStart(9)}  exit ${e}  ${s}`).join('\n')
+  ['Night 1  clean input     ',total(r,'night1'),r.exits[0],r.checks.exact_totals?'correct':'not the expected figures'],
+  ['Night 2  west.csv broken ',total(r,'night2'),r.exits[1],morning(r)],
+  ['Night 3  repaired        ',total(r,'night3'),r.exits[2],r.checks.warning_clears?'correct':'not the expected figures, or the warning stayed']
+ ].map(row).join('\n')
 }
 
 export function tryAgent(agent,template,{reader=false,sandbox='docker',docker='docker',log=console.log}={}){
@@ -53,5 +57,7 @@ export function tryAgent(agent,template,{reader=false,sandbox='docker',docker='d
  if(!existsSync(file))throw Error(agent+' left no report.py in '+dir)
  const r=scoreReport(file,{sandbox,docker})
  log('\n'+nights(r)+'\n\nCSV TASK '+r.score+'/'+r.of+'  '+file)
- return {...r,file}
+ const missing=scoreReport(file,{sandbox,docker,night2:'missing'})
+ log('\nNot scored: the same script when the file is gone instead of broken.\n'+missingNight(missing))
+ return {...r,file,missing}
 }

@@ -53,6 +53,7 @@ To check a job you already have, remove one input on a copy and read the output.
 - The second sentence names, or nearly names, the failure we then tested. This shows that the agent covers it once told, not that the sentence helps with other failures.
 - The prompt never listed the regions. Adding up the files that are there is a fair reading of it, and a reader who knows there are three regions may spot that one is absent. The count is about whether the file says so.
 - Our own reference solution, which scores 5 of 5 in the suite, does not notice a missing file either.
+- Settings matter. A single later run of `try claude --reader` with everyday settings instead of the fixed ones did report the missing file, by comparing with the previous summary. It is not pooled with the runs above.
 - One task, one model per tool. The follow-up is Claude Code only (2.1.358, `claude-opus-5-5`).
 - One script in the "may fail to arrive" group also warned on the very first night, that it had no list of regions yet. The suite counts that as a false alarm. All others were exact on nights 1 and 3.
 - We read every distinct output that was counted as silent. None said that a file was missing.

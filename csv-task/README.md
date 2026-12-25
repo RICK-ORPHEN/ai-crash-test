@@ -40,7 +40,8 @@ node csv-task/cli.mjs try claude --reader   # adds the sentence about who opens 
 
 Your own agent settings and instructions apply, so this is a test of your setup, not a repeat of
 the published runs. The agent may edit files in a new temporary folder. The folder is kept so you
-can read the script. We have run this command with Claude Code. The Codex path is tested only with a stand-in so far.
+can read the script. The last line is not part of the score: it runs the same script with
+`west.csv` missing ([why](../results/2026-12-25-missing-file/README.md)). We have run this command with Claude Code. The Codex path is tested only with a stand-in so far.
 To use any other agent, or a fixed configuration, do the steps yourself.
 
 Generated code is untrusted. By default the scorer runs it in a throwaway container with no
