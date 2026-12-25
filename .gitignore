@@ -1,6 +1,7 @@
 node_modules/
 *.json
 !package.json
+!.claude-plugin/*.json
 /*.html
 !template.html
 .env*

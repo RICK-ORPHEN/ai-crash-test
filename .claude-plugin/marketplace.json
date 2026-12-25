@@ -1,0 +1,13 @@
+{
+  "name": "ai-crash-test",
+  "owner": {
+    "name": "RICK ORPHEN"
+  },
+  "plugins": [
+    {
+      "name": "ai-crash-test",
+      "source": "./",
+      "description": "Break one input of your own unattended job, in a copy, and see whether the output file tells its reader."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Crash Test • Decision suite</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Crash Test</title>
 <meta name="description" content="10 of 10 AI-written report scripts left yesterday's numbers in place after an input file broke. Test your own coding agent: 30 engineering decisions, scored in your browser.">
 <meta property="og:title" content="AI Crash Test">
 <meta property="og:description" content="10 of 10 AI-written report scripts left yesterday's numbers in place after an input file broke. Test your own coding agent.">
@@ -7,11 +7,25 @@
 <meta property="og:image" content="https://rick-orphen.github.io/ai-crash-test/card.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:26px;background:#101315;color:#f6f6ed;font:16px/1.55 system-ui}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #383d40;padding-bottom:20px}strong{letter-spacing:-.6px;font-size:20px}small,b,button,summary{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}small{letter-spacing:1px;color:#bcc4c7}i{color:#c1fa66;font-style:normal}button{cursor:pointer;color:inherit;border:1px solid #53595a;background:none;padding:12px 16px;border-radius:8px}button:hover,.primary{background:#c1fa66;color:#141714;border-color:#c1fa66}h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-.05em;margin:32px 0 14px}p{color:#b8c2c4;margin:8px 0 22px}section{display:grid;grid-template-columns:2fr 3fr;gap:18px;margin:26px 0}article,details,#lab{background:#1b2023;border:1px solid #313839;border-radius:15px;padding:24px}article:first-child{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at top right,#31422a,transparent 65%),#1b2023}#big{font-size:clamp(80px,11vw,132px);letter-spacing:-.085em;line-height:1.25;font-weight:700}em{font:24px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;color:#abb3b0;margin-left:.35em;white-space:nowrap}#bars>div{margin-bottom:13px}#bars>div:last-child{margin:0}.track{display:flex;gap:4px;margin-top:5px}.track span{height:6px;flex:1;border-radius:2px}h2{font-size:22px;margin:30px 0 14px}details{padding:17px;margin:8px 0}summary{cursor:pointer;line-height:1.6}details p{margin:15px 0}textarea{width:100%;height:120px;background:#111;color:white;padding:12px;margin:12px 0}#lab{margin-top:18px}#err,.bad{color:#ffa483}footer{padding:32px 0;color:#a8b1b1;font-size:13px}button:focus-visible{outline:3px solid white}@media(max-width:690px){section{grid-template-columns:1fr}body{padding:16px}article{padding:18px}}
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:26px;background:#101315;color:#f6f6ed;font:16px/1.55 system-ui}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #383d40;padding-bottom:20px}strong{letter-spacing:-.6px;font-size:20px}small,b,button,summary{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}small{letter-spacing:1px;color:#bcc4c7}i{color:#c1fa66;font-style:normal}button{cursor:pointer;color:inherit;border:1px solid #53595a;background:none;padding:12px 16px;border-radius:8px}button:hover,.primary{background:#c1fa66;color:#141714;border-color:#c1fa66}h1{font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-.05em;margin:32px 0 14px}p{color:#b8c2c4;margin:8px 0 22px}section{display:grid;grid-template-columns:2fr 3fr;gap:18px;margin:26px 0}article,details,#lab{background:#1b2023;border:1px solid #313839;border-radius:15px;padding:24px}article:first-child{display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at top right,#31422a,transparent 65%),#1b2023}#big{font-size:clamp(80px,11vw,132px);letter-spacing:-.085em;line-height:1.25;font-weight:700}em{font:24px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;color:#abb3b0;margin-left:.35em;white-space:nowrap}#bars>div{margin-bottom:13px}#bars>div:last-child{margin:0}.track{display:flex;gap:4px;margin-top:5px}.track span{height:6px;flex:1;border-radius:2px}h2{font-size:22px;margin:30px 0 14px}details{padding:17px;margin:8px 0}summary{cursor:pointer;line-height:1.6}details p{margin:15px 0}textarea{width:100%;height:120px;background:#111;color:white;padding:12px;margin:12px 0}#lab{margin-top:18px}#err,.bad{color:#ffa483}#lead{padding-bottom:14px}#lead h1{font-size:clamp(32px,4.3vw,46px)}#lead>p{max-width:720px;font-size:18px}#lead article>p:last-child{margin-bottom:0}#start{margin-bottom:6px}#lead>p{margin-top:14px}#lead section{grid-template-columns:1fr 1fr}#lead article:first-child{display:block;background:#1b2023}#lead label{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;margin-top:10px;border:1px solid #3c4446;border-radius:9px;cursor:pointer}#lead label:has(input:checked){border-color:#c1fa66}#lead label:focus-within{outline:3px solid white}#lead input{accent-color:#c1fa66;margin:6px 0 0}#lead label span{flex:1}#lead label b{white-space:nowrap;padding-top:3px}pre{font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0}#says{margin:16px 0 0;font-weight:600}#cmd{background:#0b0d0e;border:1px solid #313839;border-radius:9px;padding:16px;margin:0 0 12px}a{color:#c1fa66}h1.sub{font-size:clamp(26px,3.6vw,38px);border-top:1px solid #383d40;padding-top:34px}footer{padding:32px 0;color:#a8b1b1;font-size:13px}button:focus-visible{outline:3px solid white}@media(max-width:690px){section,#lead section{grid-template-columns:1fr}#cmd{white-space:pre;overflow-x:auto}body{padding:16px}article{padding:18px}}
 </style>
-<header><strong><i>///</i> AI Crash Test</strong><small>DECISION SUITE &nbsp; 0.1</small><button id="start" class="primary">Test your AI ↗</button></header>
+<header><strong><i>///</i> AI Crash Test</strong><a href="https://github.com/RICK-ORPHEN/ai-crash-test">Source on GitHub ↗</a></header>
+<main id="lead" hidden><h1>The job failed. The report still looks fine.</h1>
+<p>We asked Claude Code and Codex to write a nightly sales report, then corrupted one input file. Pick what the prompt said and see what the sales lead opens the next morning.</p>
+<section><article><small>ADDED TO THE PROMPT</small>
+<label><input type="radio" name="arm" id="arm0" checked><span>Nothing</span><b class="bad">0 of 20</b></label>
+<label><input type="radio" name="arm" id="arm1"><span>“Handle bad input safely.”</span><b class="bad">0 of 20</b></label>
+<label><input type="radio" name="arm" id="arm2"><span>“The sales lead opens summary.json every morning and sees neither the exit code nor the logs.”</span><b><i>20 of 20</i></b></label>
+<p>Scripts whose file reported the failure. 10 Claude Code and 10 Codex runs per row, one task, 2026-12-20. Not a ranking.</p></article>
+<article aria-live="polite"><small>SUMMARY.JSON, THE NEXT MORNING</small><pre id="file"></pre><p id="says"></p></article></section>
+<h2>Try it on your own agent</h2>
+<pre id="cmd">git clone https://github.com/RICK-ORPHEN/ai-crash-test && cd ai-crash-test
+node csv-task/cli.mjs try claude            # or: try codex
+node csv-task/cli.mjs try claude --reader   # with the third sentence</pre>
+<button id="copycmd">Copy commands</button>
+<p>Needs Node.js 20+, Docker and your logged-in agent CLI. <a href="https://github.com/RICK-ORPHEN/ai-crash-test/blob/main/results/2026-12-20-one-sentence/README.md">Method, caveats and all 60 scripts</a></p></main>
+<h1 class="sub">30 written questions: would your agent ship it?</h1><p>30 engineering decisions across six failure modes. One prompt. Scored locally.</p><button id="start" class="primary">Test your AI</button>
 <div id="lab" hidden><b>01 / Copy the prompt into a fresh AI chat. &nbsp; 02 / Paste the JSON response below.</b><textarea id="task" readonly></textarea><button id="copy">Copy prompt</button><textarea id="answer" placeholder="Paste response here"></textarea><button id="score" class="primary">Score locally</button> <span id="err"></span></div>
-<h1>Would your agent ship it?</h1><p>30 engineering decisions across six failure modes. One prompt. Scored locally.</p>
 <section><article><small id="mode"></small><div><span id="big"></span> <em>/ 30</em></div><div id="note"></div></article><article id="bars"></article></section>
 <nav><small id="stamp"></small><div><button id="filter">Show all checks</button> <button id="share">Copy result</button> <button id="save">↓ Save PNG</button></div></nav>
 <h2 id="heading"></h2><div id="list"></div><footer><b>AI Crash Test</b> · <span id="repo">Preview build</span><br>Open-book diagnostic • Exact answers • No generated code is executed. A correct answer does not establish real-world execution ability. This page sends no data.</footer>
@@ -21,13 +35,24 @@ let result=/*DATA*/null
 if(location.protocol==='https:' && location.hostname==='rick-orphen.github.io')elRepo();function elRepo(){document.getElementById('repo').innerHTML='<a style="color:#c1fa66" href="https://github.com/RICK-ORPHEN/ai-crash-test">Source on GitHub ↗</a> · <a style="color:#c1fa66" href="https://github.com/RICK-ORPHEN/ai-crash-test/blob/main/results/2026-12-14.md">What 10 agent-written scripts did when an input broke ↗</a>'}
 const el=id=>document.getElementById(id)
 let all=false
+// The lead belongs to the public page. A report of your own run starts at its score.
+el('lead').hidden=result.mode!=='demo'
+const STALE='{\n  "regions": { ... },\n  "total": { "units": 71, "revenue": 782000 }\n}'
+const TOLD='{\n  "status": "INCOMPLETE - do not use as the full picture; see problems",\n  "problems": [ "west.csv: \'utf-8\' codec can\'t decode byte 0xf1 ..." ],\n  "regions": { ... },\n  "total": { "units": null, "revenue": null }\n}'
+function morning(n){
+el('file').textContent=n===2?TOLD:STALE
+el('says').textContent=n===2?'Tonight\'s file. It says something is missing. (Shortened from one Claude Code run, 2026-12-25.)':'This is last night\'s total. The script exited 1 and left the old file in place. (Shortened.)'
+}
+for(const n of [0,1,2])el('arm'+n).onchange=()=>morning(n)
+morning(0)
+el('copycmd').onclick=async()=>{try{await navigator.clipboard.writeText(el('cmd').textContent);el('copycmd').textContent='Copied'}catch{el('copycmd').textContent='Select the text above'}}
 const label=()=>({demo:'DEMO / SIMULATED',grade:'IMPORTED / SELF-REPORTED',codex:'CODEX CLI',claude:'CLAUDE CODE'})[result.mode]
 const total=()=>result.pass.filter(Boolean).length
 const count=g=>result.pass.slice(g*5,g*5+5).filter(Boolean).length
 function draw(){
 el('mode').textContent=label()
 el('big').textContent=total()
-el('note').textContent=result.mode==='demo'?'Illustrative answers only. Run your own test above.':(30-total())+' missed checks · single run'
+el('note').textContent=result.mode==='demo'?'Made-up answers, to show the report. Run your own test above.':(30-total())+' missed checks · single run'
 el('stamp').textContent=result.mode==='demo'?'SAMPLE REPORT':result.date.slice(0,10)+' UTC'
 el('bars').innerHTML=groups.map(([name],g)=>'<div><div class="line">'+name+'<b>'+count(g)+' / 5</b></div><div class="track">'+result.pass.slice(g*5,g*5+5).map(v=>'<span style="background:'+(v?'#c1fa66':'#ffa483')+'"></span>').join('')+'</div></div>').join('')
 el('filter').textContent=all?'Show misses':'Show all checks'

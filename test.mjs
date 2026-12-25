@@ -29,6 +29,12 @@ test('static report renders and updates using mock DOM',()=>{
  const script=readFileSync(new URL('docs/index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0]
  vm.runInNewContext(script,{document,location:{protocol:'file:'}})
  assert.equal(nodes.big.textContent,22)
+ assert.equal(nodes.lead.hidden,false)
+ assert.match(nodes.file.textContent,/782000/)
+ nodes.arm2.onchange()
+ assert.match(nodes.file.textContent,/INCOMPLETE/)
+ nodes.arm1.onchange()
+ assert.match(nodes.says.textContent,/last night's total/)
  nodes.start.onclick()
  assert.equal(nodes.task.value,prompt)
  nodes.answer={value:'{}'}
