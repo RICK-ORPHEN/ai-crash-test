@@ -1,0 +1,30 @@
+# Re-runs the 60 published scripts with west.csv missing or empty on night 2.
+# Conditions: results/2026-12-25-missing-file/PREREGISTERED.md
+name: Missing file
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - results/2026-12-25-missing-file/rescore.mjs
+      - .github/workflows/missing-file.yml
+permissions:
+  contents: read
+jobs:
+  rescore:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        night2: [missing, empty]
+        runs: [runs, runs-codex]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: docker pull -q python:3.12-slim
+      - run: node results/2026-12-25-missing-file/rescore.mjs ${{ matrix.night2 }} ${{ matrix.runs }} ${{ matrix.night2 }}-${{ matrix.runs }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.night2 }}-${{ matrix.runs }}
+          path: ${{ matrix.night2 }}-${{ matrix.runs }}.jsonl
