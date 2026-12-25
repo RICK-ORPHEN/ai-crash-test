@@ -9,6 +9,8 @@
   },
   "homepage": "https://github.com/RICK-ORPHEN/ai-crash-test#check-your-own-job",
   "repository": "https://github.com/RICK-ORPHEN/ai-crash-test",
+  "privacyPolicyUrl": "https://github.com/RICK-ORPHEN/ai-crash-test/blob/main/plugins/ai-crash-test/PRIVACY.md",
+  "supportUrl": "https://github.com/RICK-ORPHEN/ai-crash-test/issues",
   "license": "MIT",
   "skills": "./skills/",
   "keywords": [
