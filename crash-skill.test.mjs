@@ -5,15 +5,15 @@ import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {writeSet} from '../../csv-task/fixture.mjs'
-import {crash,parse,report} from './scripts/crash.mjs'
+import {writeSet} from './csv-task/fixture.mjs'
+import {crash,parse,report} from './plugins/ai-crash-test/skills/crash-test/scripts/crash.mjs'
 
 const here=p=>fileURLToPath(new URL(p,import.meta.url))
 const skip=process.platform==='win32'?'needs python3 and POSIX links':!!spawnSync('python3',['--version']).error&&'python3 not found'
 function job(ref){
  const work=mkdtempSync(join(tmpdir(),'act-job-'))
  writeSet(join(work,'data'),'clean')
- if(ref)copyFileSync(here('../../csv-task/references/'+ref),join(work,'report.py'))
+ if(ref)copyFileSync(here('./csv-task/references/'+ref),join(work,'report.py'))
  return work
 }
 const go=(work,extra={})=>crash({work,input:'data/west.csv',output:'summary.json',command:['python3','report.py','data'],...extra})
@@ -77,17 +77,23 @@ test('a job that hangs is stopped and reported',{skip},()=>{
 test('options and the command line entry',()=>{
  assert.deepEqual(parse(['--work','a','--mode','empty,missing','--','x','--json']),{command:['x','--json'],work:'a',mode:'empty,missing',modes:['empty','missing']})
  assert.throws(()=>parse(['--wrok','a']),/Unknown option/)
- const p=spawnSync(process.execPath,[here('scripts/crash.mjs')],{encoding:'utf8'})
+ const p=spawnSync(process.execPath,[here('plugins/ai-crash-test/skills/crash-test/scripts/crash.mjs')],{encoding:'utf8'})
  assert.equal(p.status,1);assert.match(p.stderr,/Nothing tested/)
 })
 test('plugin files name the skill folder, and the skill forbids running jobs with outside effects',()=>{
- const m=JSON.parse(readFileSync(here('../../.claude-plugin/marketplace.json'))),p=JSON.parse(readFileSync(here('../../.claude-plugin/plugin.json')))
+ const m=JSON.parse(readFileSync(here('.claude-plugin/marketplace.json'))),p=JSON.parse(readFileSync(here('plugins/ai-crash-test/.claude-plugin/plugin.json')))
  assert.equal(m.plugins[0].name,p.name);assert.equal(p.skills,'./skills/')
- const icon=readFileSync(here('../../.claude-plugin/icon.png'))
+ assert.equal(m.plugins[0].source,'./plugins/ai-crash-test')
+ const shipped=readdirSync(here('plugins/ai-crash-test'),{recursive:true}).map(String)
+ assert.deepEqual(shipped.filter(f=>/test\.[a-z]+$/.test(f)),[])
+ const icon=readFileSync(here('plugins/ai-crash-test/.claude-plugin/icon.png'))
  assert.equal(icon.toString('latin1',1,4),'PNG')
  const [w,h]=[icon.readUInt32BE(16),icon.readUInt32BE(20)]
  assert.equal(w,h);assert.ok(w>=512&&w<=2048);assert.ok(icon.length<2*1024*1024)
- const s=readFileSync(here('SKILL.md'),'utf8')
+ const s=readFileSync(here('plugins/ai-crash-test/skills/crash-test/SKILL.md'),'utf8')
  assert.match(s,/^---\nname: crash-test\ndescription: /)
  assert.match(s,/do not run the job/)
+ // The plugin directory refuses skill text that contains shell commands, so the steps are in prose.
+ for(const t of [s,readFileSync(here('plugins/ai-crash-test/README.md'),'utf8')])assert.doesNotMatch(t,/```|~~~|\bnode scripts|\bnpm\b|\$[A-Z{]|https?:/)
+ for(const o of ['--work','--input','--output','--mode'])assert.ok(s.includes('`'+o+'`'))
 })
