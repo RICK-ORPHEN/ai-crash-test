@@ -11,22 +11,26 @@ The question is not "does it crash?" but "what does the person who opens the out
 
 Find the entry command, the input files, the output file, and who opens that output.
 
-The helper runs the job in a **copy of a folder, not a sandbox**. Look for anything that reaches outside that folder: network calls, mail or chat messages, databases, payments, uploads, absolute paths, credentials. If you find any, do not run the job. Tell the user what you found, and offer to test a version with that step replaced by a stub.
+You will run the job in a **copy of a folder, not a sandbox**. Look for anything that reaches outside that folder: network calls, mail or chat messages, databases, payments, uploads, absolute paths, credentials. If you find any, do not run the job. Tell the user what you found, and offer to test a version with that step replaced by a stub.
 
 If the reader or the output file is unclear, ask.
 
 ## 2. Break one input
 
-Tell the user which command you will run and on which folder. Then run `scripts/crash.mjs` from this skill's folder with Node.js 20 or later. Give it, in this order:
+Tell the user which command you will run and on which folder. Never break, move or write to a file in the original folder.
 
-- `--work`: the job's folder.
-- `--input`: the file to break, relative to that folder.
-- `--output`: the file the reader opens, relative to that folder.
-- `--` and then the job's own command, exactly as it is normally started.
+1. Note the original folder's file list, sizes and modification times.
+2. Copy the folder to a new temporary folder. If it contains links that lead outside it, stop and say so: the copy would still reach the original files.
+3. In the copy, remove any old output file and run the job's own command, with paths relative to the copy. It has to finish cleanly and write the output. If it does not, report **nothing tested**. That is not a pass. Keep this output as the good one.
+4. In the same copy, break the input, run the same command again and read the output file. Set a time limit, so a job that hangs is noticed.
+5. Start again from step 2 with a fresh copy for each breakage:
+   - **garbled**: keep the first half of the file and follow it with bytes that are not valid text.
+   - **empty**: the file exists with no content.
+   - **missing**: the file is not there.
+6. Compare the original folder with your note from step 1. If anything changed, tell the user first.
+7. Remove only the temporary copies you made.
 
-The command runs inside the copy, so use relative paths. By default the script tries three breakages, each in a fresh copy: `garbled` (second half replaced by invalid bytes), `empty` and `missing`. To try only some of them, add `--mode` with a comma-separated list before the `--`.
-
-If it prints `Nothing tested`, report that. It is not a pass.
+For each breakage, write down the exit code, and whether the output file is identical to the good one, gone or rewritten.
 
 ## 3. Judge what the reader sees
 

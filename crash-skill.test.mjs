@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {writeSet} from './csv-task/fixture.mjs'
-import {crash,parse,report} from './plugins/ai-crash-test/skills/crash-test/scripts/crash.mjs'
+import {crash,parse,report} from './tools/crash.mjs'
 
 const here=p=>fileURLToPath(new URL(p,import.meta.url))
 const skip=process.platform==='win32'?'needs python3 and POSIX links':!!spawnSync('python3',['--version']).error&&'python3 not found'
@@ -77,7 +77,7 @@ test('a job that hangs is stopped and reported',{skip},()=>{
 test('options and the command line entry',()=>{
  assert.deepEqual(parse(['--work','a','--mode','empty,missing','--','x','--json']),{command:['x','--json'],work:'a',mode:'empty,missing',modes:['empty','missing']})
  assert.throws(()=>parse(['--wrok','a']),/Unknown option/)
- const p=spawnSync(process.execPath,[here('plugins/ai-crash-test/skills/crash-test/scripts/crash.mjs')],{encoding:'utf8'})
+ const p=spawnSync(process.execPath,[here('tools/crash.mjs')],{encoding:'utf8'})
  assert.equal(p.status,1);assert.match(p.stderr,/Nothing tested/)
 })
 test('plugin files name the skill folder, and the skill forbids running jobs with outside effects',()=>{
@@ -85,7 +85,8 @@ test('plugin files name the skill folder, and the skill forbids running jobs wit
  assert.equal(m.plugins[0].name,p.name);assert.equal(p.skills,'./skills/')
  assert.equal(m.plugins[0].source,'./plugins/ai-crash-test')
  const shipped=readdirSync(here('plugins/ai-crash-test'),{recursive:true}).map(String)
- assert.deepEqual(shipped.filter(f=>/test\.[a-z]+$/.test(f)),[])
+ // The plugin directory takes programs only from verified organizations.
+ assert.deepEqual(shipped.filter(f=>/\.\w+$/.test(f)&&!/\.(md|json|png)$/.test(f)&&!/^\.claude-plugin$/.test(f)),[])
  const icon=readFileSync(here('plugins/ai-crash-test/.claude-plugin/icon.png'))
  assert.equal(icon.toString('latin1',1,4),'PNG')
  const [w,h]=[icon.readUInt32BE(16),icon.readUInt32BE(20)]
@@ -95,5 +96,5 @@ test('plugin files name the skill folder, and the skill forbids running jobs wit
  assert.match(s,/do not run the job/)
  // The plugin directory refuses skill text that contains shell commands, so the steps are in prose.
  for(const t of [s,readFileSync(here('plugins/ai-crash-test/README.md'),'utf8')])assert.doesNotMatch(t,/```|~~~|\bnode scripts|\bnpm\b|\$[A-Z{]|https?:/)
- for(const o of ['--work','--input','--output','--mode'])assert.ok(s.includes('`'+o+'`'))
+ assert.match(s,/Never break, move or write to a file in the original folder/)
 })

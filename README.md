@@ -81,7 +81,7 @@ The same idea as a skill for Claude Code and Codex. It copies your job, breaks o
 
 Then ask: "Crash test my nightly report." For Codex, copy [`plugins/ai-crash-test/skills/crash-test`](plugins/ai-crash-test/skills/crash-test) into `~/.codex/skills/`. We have tried the skill in Claude Code only.
 
-The copy is not a sandbox. The skill tells the agent to read the job first, and not to run one that sends mail, calls an API or writes to a database. You can also run [the script](plugins/ai-crash-test/skills/crash-test/scripts/crash.mjs) without an agent.
+The copy is not a sandbox. The skill tells the agent to read the job first, and not to run one that sends mail, calls an API or writes to a database. You can also run [the script](tools/crash.mjs) without an agent.
 
 ## What this does not show
 

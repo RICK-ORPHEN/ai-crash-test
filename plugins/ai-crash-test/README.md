@@ -6,8 +6,6 @@ Ask Claude to crash test a nightly report, export or batch script. It reads the 
 
 ## What runs on your machine
 
-The skill runs your job's own command inside a temporary copy of its folder, with a small Node.js script that is part of this plugin. The script itself makes no network requests. It deletes the copy afterwards.
+This plugin contains instructions only, no program of its own. Claude runs your job's own command inside a temporary copy of its folder, and removes the copy afterwards. The plugin sends no data anywhere itself.
 
 The copy is not a sandbox. A job that sends mail, calls an API or writes to a database would still do so, so the skill tells Claude not to run such a job. It does not edit your job unless you ask.
-
-Needs Node.js 20 or later.
