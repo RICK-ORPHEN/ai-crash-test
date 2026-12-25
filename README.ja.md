@@ -31,7 +31,7 @@ node csv-task/cli.mjs try claude --reader   # 同じ課題に、上の一文を�
 /plugin install ai-crash-test@ai-crash-test
 ~~~
 
-入れたら「毎晩の集計を crash test して」と頼みます。Codex は [`skills/crash-test`](skills/crash-test) を `~/.codex/skills/` に写します。試したのは Claude Code だけです。写しは隔離環境ではありません。メール送信・外部 API・データベースに触れる処理は動かさないよう、スキルに書いてあります。
+入れたら「毎晩の集計を crash test して」と頼みます。Codex は [`plugins/ai-crash-test/skills/crash-test`](plugins/ai-crash-test/skills/crash-test) を `~/.codex/skills/` に写します。試したのは Claude Code だけです。写しは隔離環境ではありません。メール送信・外部 API・データベースに触れる処理は動かさないよう、スキルに書いてあります。
 
 ## 30問をブラウザで試す
 

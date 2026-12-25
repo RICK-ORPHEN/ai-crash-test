@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "ai-crash-test",
-      "source": "./",
+      "source": "./plugins/ai-crash-test",
       "description": "Break one input of your own unattended job, in a copy, and see whether the output file tells its reader."
     }
   ]
