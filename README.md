@@ -2,9 +2,9 @@
 
 **Ask your coding agent for a nightly report. Break one input file. See what the report says the next morning.**
 
-[Results and caveats](results/2026-12-14.md) · [The one sentence](results/2026-12-20-one-sentence/README.md) · [30-question version in your browser](https://rick-orphen.github.io/ai-crash-test/) · [日本語](README.ja.md)
+[Results and caveats](results/2026-12-14.md) · [The one sentence](results/2026-12-20-one-sentence/README.md) · [What it missed](results/2026-12-25-missing-file/README.md) · [30-question version in your browser](https://rick-orphen.github.io/ai-crash-test/) · [日本語](README.ja.md)
 
-In our runs, 10 of 10 scripts left yesterday's numbers in place, with nothing in the file saying the run had failed. Adding one sentence to the prompt fixed it: 0 of 20 without it, 20 of 20 with it.
+In our runs, 10 of 10 scripts left yesterday's numbers in place, with nothing in the file saying the run had failed. Adding one sentence to the prompt fixed that: 0 of 20 without it, 20 of 20 with it. Then we removed the file instead of corrupting it, and 19 of those 20 said nothing.
 
 Small sample, one task, not a ranking. Stopping on bad input is a defensible design if something alerts on the exit code.
 
@@ -52,7 +52,17 @@ A different score from yours is worth an issue: there is a [failure report form]
 
 10 Claude Code and 10 Codex runs per sentence, one task, 2026-12-20. [Method, caveats and all 60 scripts](results/2026-12-20-one-sentence/README.md).
 
-For your own unattended jobs: name who opens the output, and say what they cannot see. Why the old number survives, and a fix in code: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
+**It only covers failures that raise an error.** With `west.csv` missing instead of corrupt, the same 60 scripts added up the other two regions and exited 0. One of them reported it. Saying one more thing fixed that too (10 fresh Claude Code runs per row, all with the sentence above):
+
+| Also added | Scripts that reported the missing file |
+|---|---|
+| (nothing) | 0 of 10 |
+| **A region's file may fail to arrive.** | **10 of 10** |
+| **Expect north, south and west every night.** | **10 of 10** |
+
+2026-12-25. [Conditions, all 90 scripts and what they wrote](results/2026-12-25-missing-file/README.md).
+
+For your own unattended jobs: name who opens the output, say what they cannot see, and say what should arrive. Why the old number survives, and a fix in code: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
 
 ## Check your own job
 

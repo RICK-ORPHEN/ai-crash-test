@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {readFileSync} from 'node:fs'
 import {outcome} from './results/2026-12-25-missing-file/rescore.mjs'
 import {scoreReport} from './csv-task/score.mjs'
 const ref=n=>fileURLToPath(new URL('csv-task/references/'+n,import.meta.url))
@@ -30,4 +31,29 @@ test('a script that knows its regions is told apart from one that adds up what i
 test('the suite itself is unchanged: no extra fields on the normal run',{skip},()=>{
  const r=scoreReport(ref('good.py'),{sandbox:'local'})
  assert.equal(r.score,5);assert.equal(r.suite,'csv-missing-revenue-0.1');assert.ok(!('outputs' in r))
+})
+
+const D='results/2026-12-25-missing-file/',read=p=>readFileSync(new URL(p,import.meta.url),'utf8')
+const told=(file,night2,runs)=>{
+ const rows=read(D+file).trim().split('\n').map(JSON.parse).filter(r=>r.night2===night2&&r.runs===runs)
+ assert.equal(rows.length,30);for(const r of rows)assert.ok(!r.invalid)
+ return Object.fromEntries([...new Set(rows.map(r=>r.arm))].map(a=>[a,rows.filter(r=>r.arm===a&&r.outcome==='told').length]))
+}
+test('the published counts match the per-script outcomes',()=>{
+ const none={'a-original':0,'b-instruction':0}
+ assert.deepEqual(told('outcomes.jsonl','missing','runs'),{...none,'c-reader':1})
+ assert.deepEqual(told('outcomes.jsonl','missing','runs-codex'),{...none,'c-reader':0})
+ for(const t of ['runs','runs-codex'])assert.deepEqual(told('outcomes.jsonl','empty',t),{...none,'c-reader':10})
+ assert.deepEqual(told('followup-outcomes.jsonl','missing','followup'),{'c-reader':0,'d-may':10,'e-list':10})
+ for(const n of ['empty','broken'])assert.deepEqual(told('followup-outcomes.jsonl',n,'followup'),{'c-reader':10,'d-may':10,'e-list':10})
+ const silent=read(D+'outcomes.jsonl').trim().split('\n').map(JSON.parse).filter(r=>r.night2==='missing'&&r.outcome!=='told')
+ assert.equal(silent.length,59);for(const r of silent){assert.equal(r.outcome,'quiet');assert.equal(r.exits[1],0)}
+})
+test('both READMEs and the page say what the one sentence misses',()=>{
+ for(const p of ['README.md','README.ja.md','docs/index.html'])assert.ok(read(p).includes(D+'README.md'),p)
+})
+test('the follow-up prompts differ only by the added sentence',()=>{
+ const p=g=>read(D+'followup/'+g+'/01/prompt.txt')
+ assert.equal(p('d-may').replace(" A region's file may fail to arrive.",''),p('c-reader'))
+ assert.equal(p('e-list').replace(' Expect north, south and west every night.',''),p('c-reader'))
 })

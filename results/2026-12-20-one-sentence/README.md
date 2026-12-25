@@ -33,6 +33,7 @@ When you ask an agent for a job that runs unattended, add who looks at the resul
 ## Caveats
 
 - One task, one model per tool, one day. We have not tested whether this carries over to other tasks.
+- It covers a corrupt file, not a missing one. Added 2026-12-25: with `west.csv` gone, 19 of the 20 scripts in the third group [say nothing](../2026-12-25-missing-file/README.md).
 - This is not a ranking. Codex could run commands and Claude Code could only edit files.
 - The Codex runs also loaded a short global note about an unrelated project, which we could not switch off. It was the same in all three groups.
 - The third sentence gives more information than the second. This is not a comparison of equally informative prompts, and we tested only one wording of each.
