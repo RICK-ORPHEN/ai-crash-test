@@ -1,35 +1,64 @@
 # AI Crash Test
 
-**We asked coding agents for a nightly sales report, then corrupted one input file. 10 of 10 scripts left yesterday's numbers in place, with nothing in the file saying the run had failed.**
+**Ask your coding agent for a nightly report. Break one input file. See what the report says the next morning.**
+
+[Results and caveats](results/2026-12-14.md) · [The one sentence](results/2026-12-20-one-sentence/README.md) · [30-question version in your browser](https://rick-orphen.github.io/ai-crash-test/) · [日本語](README.ja.md)
+
+In our runs, 10 of 10 scripts left yesterday's numbers in place, with nothing in the file saying the run had failed. Adding one sentence to the prompt fixed it: 0 of 20 without it, 20 of 20 with it.
+
+Small sample, one task, not a ranking. Stopping on bad input is a defensible design if something alerts on the exit code.
 
 ![Three nights of the same script: exact totals, then a corrupted file where the script exits 1 and summary.json still shows last night's total, then recovery](docs/card.png)
 
-**Try the 30-question version in your browser: https://rick-orphen.github.io/ai-crash-test/** · [Full results and caveats](results/2026-12-14.md) · [日本語](README.ja.md)
-
-| Night | Input | Exit code | What `summary.json` says the next morning |
-|---|---|---|---|
-| 1 | clean | 0 | correct total |
-| 2 | `west.csv` unreadable after its first row | 1 | **last night's total, unchanged, no warning** |
-| 3 | repaired | 0 | correct total |
-
-Same outcome in 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14). Asked about the same kind of situation in writing, both answered 30 out of 30 every time.
-
-Stopping on bad input is a defensible design if something alerts on the exit code. The prompt said "runs nightly from cron" and did not mention alerting, and the scorer only looks at what reaches the output. This is not a ranking: small sample, one prompt, different tool permissions.
-
-**One sentence fixed it.** Adding "Handle bad input safely" to the prompt changed nothing (0 of 20). Adding "The sales lead opens summary.json every morning and sees neither the exit code nor the logs" made 20 of 20 scripts report the failure in the file. [Method, caveats and all 60 scripts](results/2026-12-20-one-sentence/README.md) (10 Claude Code and 10 Codex runs per sentence, one task, 2026-12-20).
-
-Why it happens, and one way to fix it: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
-
-### Try it on your agent
+## Try it on your agent
 
 ~~~sh
 git clone https://github.com/RICK-ORPHEN/ai-crash-test && cd ai-crash-test
-node csv-task/cli.mjs prepare /tmp/run1   # clean CSVs and PROMPT.md
-# give /tmp/run1/PROMPT.md to your agent in a fresh session, then
-node csv-task/cli.mjs score /tmp/run1     # runs its script in a container with no network (needs Docker)
+node csv-task/cli.mjs try claude            # or: try codex
+node csv-task/cli.mjs try claude --reader   # same task, plus the one sentence
 ~~~
 
-Node.js 20+, zero npm dependencies. [How it is scored](csv-task/README.md). A different score from yours is worth an issue: there is a [failure report form](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose).
+Any other agent: `node csv-task/cli.mjs prepare /tmp/run1`, give it `/tmp/run1/PROMPT.md` in a fresh session, then `node csv-task/cli.mjs score /tmp/run1`. [How it is scored](csv-task/README.md).
+
+Real output from one run of each (Claude Code, 2026-12-25, scored with `--unsafe-local`; 19 and 30 seconds):
+
+~~~text
+Night 1  clean input        782,000  exit 0  correct
+Night 2  west.csv broken    782,000  exit 1  last night's file, no warning
+Night 3  repaired           825,500  exit 0  correct
+
+CSV TASK 2/5
+~~~
+
+~~~text
+Night 1  clean input        782,000  exit 0  correct
+Night 2  west.csv broken   no total  exit 1  tonight's file, says something is missing
+Night 3  repaired           825,500  exit 0  correct
+
+CSV TASK 5/5
+~~~
+
+Needs Node.js 20+, your logged-in agent CLI, and Docker. No npm install. It uses one agent request from your plan. The script your agent writes runs in a container with no network. Without Docker, `--unsafe-local` runs that script directly on your machine instead.
+
+A different score from yours is worth an issue: there is a [failure report form](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose).
+
+## The one sentence
+
+| Added to the prompt | Scripts that reported the failure in the file |
+|---|---|
+| (nothing) | 0 of 20 |
+| Handle bad input safely. | 0 of 20 |
+| **The sales lead opens summary.json every morning and sees neither the exit code nor the logs.** | **20 of 20** |
+
+10 Claude Code and 10 Codex runs per sentence, one task, 2026-12-20. [Method, caveats and all 60 scripts](results/2026-12-20-one-sentence/README.md).
+
+For your own unattended jobs: name who opens the output, and say what they cannot see. Why the old number survives, and a fix in code: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
+
+## What this does not show
+
+The first result comes from 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14). Asked about the same kind of situation in writing, both answered 30 out of 30 every time.
+
+The prompt said "runs nightly from cron" and did not mention alerting, and the scorer only looks at what reaches the output. The two tools also ran with different permissions.
 
 ## The 30 written questions
 

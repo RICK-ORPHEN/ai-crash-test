@@ -18,6 +18,14 @@ test('README leads with the implementation result, with its caveat and reproduct
  assert.match(top,/csv-task\/cli\.mjs score/)
  assert.match(top,/docs\/card\.png/)
 })
+test('README shows the one-command trial before the long explanations',()=>{
+ const en=read('README.md')
+ const cmd=en.indexOf('csv-task/cli.mjs try claude')
+ assert.ok(cmd>0&&cmd<en.indexOf('## The one sentence')&&cmd<en.indexOf('## The 30 written questions'))
+ assert.ok(en.split('\n').slice(0,20).join('\n').includes('csv-task/cli.mjs try claude'),'within the first 20 lines')
+ assert.match(en,/--unsafe-local` runs that script directly on your machine/)
+ assert.match(read('README.ja.md'),/csv-task\/cli\.mjs try claude/)
+})
 test('Japanese README leads with the same result',()=>{
  const top=read('README.ja.md').split('\n').slice(0,20).join('\n')
  assert.match(top,/10回/);assert.match(top,/順位ではありません/)

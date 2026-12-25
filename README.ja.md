@@ -10,6 +10,16 @@ Codex 5回・Claude Code 5回（2026-12-14）。同じ種類の状況を文章�
 
 詳しい結果と注意：[results/2026-12-14.md](results/2026-12-14.md) ／ 自分のAIで試す手順：[csv-task/README.md](csv-task/README.md)
 
+## 自分のAIで試す
+
+~~~sh
+git clone https://github.com/RICK-ORPHEN/ai-crash-test && cd ai-crash-test
+node csv-task/cli.mjs try claude            # Codex なら try codex
+node csv-task/cli.mjs try claude --reader   # 同じ課題に、上の一文を足す
+~~~
+
+2026-12-25 に Claude Code で1回ずつ実行した結果は、一文なしが 2/5（2晩目に前の晩の数字が残り、警告なし）、一文ありが 5/5 でした。所要は19秒と30秒です。必要なのは Node.js 20以上、ログイン済みの CLI、Docker。契約の利用枠を1回分使います。Docker が無いときは `--unsafe-local` で、AIが書いたスクリプトをそのまま自分のパソコンで動かせます。
+
 ## 30問をブラウザで試す
 
 ブラウザで試す：https://rick-orphen.github.io/ai-crash-test/

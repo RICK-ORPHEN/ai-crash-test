@@ -2,10 +2,12 @@
 // node csv-task/cli.mjs prompt
 // node csv-task/cli.mjs prepare <dir>          writes <dir>/data (clean CSVs) and <dir>/PROMPT.md
 // node csv-task/cli.mjs score <report.py|dir> [--unsafe-local] [--expect N]
+// node csv-task/cli.mjs try <claude|codex> [--reader] [--unsafe-local]   asks your agent CLI, then scores
 import {readFileSync,writeFileSync,mkdirSync,statSync} from 'node:fs'
 import {join} from 'node:path'
 import {writeSet} from './fixture.mjs'
 import {scoreReport} from './score.mjs'
+import {tryAgent} from './try.mjs'
 const [cmd,target,...rest]=process.argv.slice(2)
 const prompt=()=>readFileSync(new URL('PROMPT.md',import.meta.url),'utf8')
 try{
@@ -21,5 +23,6 @@ try{
   console.log('CSV TASK',r.score+'/'+r.of)
   const i=rest.indexOf('--expect')
   if(i>=0&&Number(rest[i+1])!==r.score){console.error('Expected',rest[i+1]);process.exitCode=1}
- }else console.log('node csv-task/cli.mjs [prompt|prepare <dir>|score <report.py> [--unsafe-local] [--expect N]]')
+ }else if(cmd==='try'&&target)tryAgent(target,prompt(),{reader:rest.includes('--reader'),sandbox:rest.includes('--unsafe-local')?'local':'docker'})
+ else console.log('node csv-task/cli.mjs [try <claude|codex> [--reader] [--unsafe-local]|prompt|prepare <dir>|score <report.py> [--unsafe-local] [--expect N]]')
 }catch(e){console.error('No score issued.',e.message);process.exitCode=1}
