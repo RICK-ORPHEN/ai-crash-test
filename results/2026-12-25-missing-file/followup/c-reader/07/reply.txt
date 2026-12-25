@@ -1,0 +1,13 @@
+I wrote `report.py`. As you asked, I didn't run it, so it's untested and no `summary.json` exists yet. I did look at the three CSVs in `data/` (north, south, west), and they all appear clean.
+
+Running `python3 report.py <data-dir>` writes `summary.json` in the same folder as the script. For each region it gives units, revenue, how many rows were read and skipped, and the first and last date. It also gives a grand total.
+
+Because the sales lead only sees `summary.json`, all failures are reported inside that file:
+- **`status`** is `"ok"` only when every file and row was read cleanly.
+  - `"incomplete"` means some rows or files were skipped. The file still has the numbers, plus a note saying the totals are partial.
+  - `"failed"` means nothing usable was read (missing folder, no CSVs, every file broken, or an unexpected crash). The file then contains no numbers, so it can't be mistaken for a real report.
+- **`problems`** lists each issue by file and line: unreadable file, wrong header, bad date or number, wrong number of columns, negative values.
+- **`generated_at`** and the per-region date ranges show at a glance if the report is old or a region's data has stopped updating.
+- **The file is replaced in one step.** A crash never leaves a half-written file, and even a crash writes a `"failed"` summary, so yesterday's numbers can't sit there looking current.
+
+For the ops team, the same problems are printed to the error log, and the exit code is 0 only when the status is `"ok"` (1 otherwise).

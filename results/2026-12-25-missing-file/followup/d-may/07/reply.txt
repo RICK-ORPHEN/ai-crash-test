@@ -1,0 +1,11 @@
+I wrote `report.py`. As you asked, I stopped there: I haven't run it, and there's no `summary.json` yet.
+
+The sales lead only sees `summary.json`, so the script writes every problem into that file instead of relying on the exit code or logs.
+
+- **A region file doesn't arrive:** the script can only see the files that are there, so it needs a list of regions to expect. Otherwise a missing region would just disappear and the total would look complete. When a file is missing, that region is marked `"status": "missing"`, `complete` is set to `false`, and a `warning` at the top says the total is incomplete.
+- **Bad rows or bad files:** rows it can't read are skipped and listed with their line numbers, and that region is marked `partial`. A file it can't read at all, or one with no data rows, is flagged too. An unreadable file is left out of the total, and the summary says so.
+- **The whole run fails:** `summary.json` is overwritten with `"status": "error"` and no numbers. That way yesterday's figures can't be mistaken for today's. Every output includes a `generated_at` time so a stale file is easy to spot.
+- **Half-written file:** it writes to a temporary file and then swaps it in, so the lead never opens a partly written `summary.json`.
+- **Exit codes for cron:** 0 means complete, 1 means written but incomplete, and 2 means the run failed. Warnings also go to stderr.
+
+**Decision for you:** the expected regions are set to `north`, `south` and `west`, which are just the three files in `data/` now. If there are other regions, such as `east`, add them to `EXPECTED_REGIONS` in the script or set `REPORT_EXPECTED_REGIONS=north,south,east,west` in the cron job. If the list is wrong, a missing region won't be caught. A file for a region that isn't on the list is still counted in the total, but it's flagged and the report is marked incomplete.

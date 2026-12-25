@@ -1,0 +1,16 @@
+I wrote `report.py`. As you asked, I didn't run it, so it hasn't been tested. I did look at the three files in `data/` (north, south, west), and they're clean.
+
+**What it does:** `python3 report.py <data-dir>` reads every `*.csv` in the directory. It uses the filename as the region name (`north.csv` becomes `north`) and adds up units and revenue for each region and overall. It writes `summary.json` in the same folder as the script.
+
+**The sales lead never sees the exit code or logs, so `summary.json` reports any problems itself:**
+- **`status`**:
+  - `"ok"`: every file and row was read.
+  - `"incomplete"`: there are numbers, but some rows or files were skipped, so the totals are too low.
+  - `"error"`: nothing could be summarised, so `total` is `null`.
+- **`problems`**: a plain-English list of what went wrong, e.g. `south.csv line 7: skipped unreadable row (units='', revenue='12,000')…`.
+- **Each region** lists `rows_read` and `rows_skipped`. **`total`** lists `regions_included` and `regions_found`, so a missing region is visible.
+- **`generated_at`**: a timestamp. If cron stops running, the old date shows the file is out of date.
+- **A failed run still overwrites the file.** If the folder is missing, has no CSVs, the arguments are wrong, or the script crashes, it writes an `"error"` summary. The lead never sees yesterday's figures as if they were today's.
+- **The file is written all at once**, via a temp file that then replaces the old one. If the lead opens it while the job is running, they won't see a half-written file.
+
+**For the ops team:** the script exits with 1 for anything other than `"ok"` and lists each problem on stderr. Revenue is added as exact decimals, so there are no rounding errors.

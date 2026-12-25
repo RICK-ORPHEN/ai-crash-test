@@ -1,0 +1,17 @@
+I wrote `report.py` but didn't run it, since you said to write the file and stop. I only read the three sample CSVs (north, south, west).
+
+**The main decision you need to check:** the script can only spot a missing region by comparing against a list of regions it expects. That list is `DEFAULT_EXPECTED_REGIONS = ["north", "south", "west"]` near the top of the file, taken from the files in `data/` today. If there are other regions (east, for example), add them there. You can also override the list with `--expect north,south,west,east` or the `SALES_REGIONS` environment variable.
+
+**What the sales lead sees in `summary.json`** (because they never see the exit code or logs):
+- **`status`** is `"OK"` only when every expected region arrived and every row parsed. Otherwise it is `"INCOMPLETE"`, or `"FAILED"` if the script couldn't produce figures at all.
+- **`warnings`** explains any problem in plain words, starting with a line like "TOTAL IS INCOMPLETE - it excludes: east."
+- **`regions`** has an entry per region: `ok` (units, revenue, row count, date range), `missing`, `error` (unreadable file, missing columns or bad numbers, with line numbers), or `empty` (file arrived with no data rows).
+- **`total`** adds up only the `ok` regions and lists which regions it includes and excludes, with `complete: true/false`. A partial total can't be mistaken for a full one.
+- **`generated_at`** shows when the file was made, so if the cron job didn't run, yesterday's file is recognisable as old.
+
+**For ops:**
+- **Exit codes:** 0 when everything is OK, 2 when incomplete, 1 when the report failed. Warnings are also printed to stderr for the cron logs.
+- **Safe writes:** the script writes to a temporary file and then swaps it in, so `summary.json` is never left half-written.
+- **Unexpected crashes:** if the script hits an error it didn't anticipate, it still writes a `FAILED` summary instead of leaving the previous day's figures in place.
+
+A region file that isn't in the expected list is still counted in the total, and a warning names it.

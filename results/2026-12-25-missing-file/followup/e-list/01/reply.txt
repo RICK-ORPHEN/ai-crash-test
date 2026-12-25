@@ -1,0 +1,14 @@
+I wrote `report.py` and stopped there, as you asked. I haven't run it, so there's no `summary.json` yet.
+
+The sales lead only ever sees `summary.json`, so the script puts every problem inside that file. A failed night can't look like a normal one:
+
+- **Normal night:** `summary.json` has `"complete": true`, an empty `"problems"` list, units and revenue for north, south and west, and a `total`.
+- **A region's file is missing or can't be read:** that region is marked `"missing"` or `"error"` and left out of the total. `"complete"` becomes `false`, and a line in `"problems"` says the region is not included in the total.
+- **A row has bad numbers:** that row is skipped, the region is marked `"partial"`, and `"problems"` gives the line number.
+- **A CSV for a region other than the three:** it's added to the total and listed in `"problems"` so someone notices.
+- **The script is called wrongly or hits an unexpected error:** it still writes a `summary.json` with `"complete": false` and the reason. Last night's numbers are never left sitting there looking current.
+- **Every run** stamps a `generated_at` time, so if cron stops running entirely, the old date shows it.
+
+The file is written to a temporary copy and then swapped in, so the sales lead never opens a half-written one. For the ops team, the script also prints each problem to stderr and exits with 1 whenever `"complete"` is false.
+
+Revenue is added up as exact decimals rather than floating-point numbers, so totals don't pick up rounding errors.

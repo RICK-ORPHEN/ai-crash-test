@@ -1,0 +1,12 @@
+I wrote `report.py`. As you asked, I stopped there: I haven't run it, so it's untested. I looked at the three CSVs only to check the format.
+
+The sales lead only sees `summary.json`, so any problem has to show up inside that file:
+
+- **`status`** is `"ok"` only when north, south and west were all found and every row was read. Otherwise it is `"incomplete"`, or `"error"` if no data could be read at all. Next to it, a plain-language `note` says whether the figures can be trusted.
+- **`missing_regions`** and **`problems`** list what went wrong, for example "region 'west' has no usable data; totals EXCLUDE it" or "south.csv line 7: unreadable units/revenue; row excluded". Each region also shows how many rows were read and how many were left out.
+- **`generated_at`** records when the run happened, so a file from a night when cron didn't run looks old instead of passing as today's.
+- **The file is rewritten every run**, even if the script fails or is started with no data directory. In those cases it writes an error summary, so yesterday's numbers are never left looking current. It writes to a temporary file first and then swaps it in, so the lead never opens a half-written file.
+- **Extra files** like `east.csv` are counted, with a warning. Two files for the same region (say `North.csv` and `north.csv`) are added together, also with a warning.
+- **For ops:** the exit code is 1 whenever the status isn't `ok`, and each problem is also printed to stderr for cron mail or logs.
+
+Revenue is summed exactly, without rounding errors. Each region shows `units` and `revenue`, plus a `total` for all regions.

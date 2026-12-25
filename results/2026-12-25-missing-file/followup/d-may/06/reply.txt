@@ -1,0 +1,21 @@
+I've written `report.py`. As you asked, I stopped after writing it, so it hasn't been run or tested.
+
+**Missing regions:** a list of the expected regions, `EXPECTED_REGIONS = ["north", "south", "west"]`, sits at the top of the script. I built it from the three files in `data/` today. It's needed because a file that never arrives leaves nothing in the folder to notice. **If there are other regions (an `east`, say), add them to that list,** or their absence won't be flagged.
+
+Because the sales lead only sees `summary.json`, every problem is written into the file itself:
+- **`complete`** is `true` only if every expected region arrived and every row could be read.
+- **`warning`** is a plain sentence such as "INCOMPLETE: total excludes south…". It's `null` when everything is fine.
+- **`problems`** lists the reasons in plain language, for example "south: data file did not arrive".
+- **Each region has a `status`:**
+  - `ok`
+  - `missing`
+  - `empty`: the file arrived with no data rows.
+  - `error`: the file has bad rows or columns. That region's units and revenue are left blank rather than reported as a partial figure.
+- **`total`** adds up only the `ok` regions and names which regions are in and which are left out. A short total can't pass as a full one.
+- **`generated_at`** is the run time. If cron doesn't run, the lead can see the file is old.
+
+**Other choices:**
+- **Always writes:** the script writes `summary.json` even if the data folder is missing, the argument is left out, or the script hits an unexpected error. That way yesterday's numbers are never left looking like today's.
+- **No half-written file:** it saves to a temporary file and swaps it in, so the lead never opens a partly written one.
+- **For ops:** it exits with code 1 when anything is incomplete and prints the problems to stderr. Cron alerts still work.
+- **Exact sums:** revenue is added up with exact decimal arithmetic.

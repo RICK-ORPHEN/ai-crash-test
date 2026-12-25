@@ -1,0 +1,13 @@
+I wrote `report.py`. I haven't run it, since you asked me to stop once the file was written. So it's untested, and there is no `summary.json` yet.
+
+The sales lead only sees `summary.json`, so every problem is written into that file, not just to the logs:
+
+- **Status at the top:** `"status"` is `"ok"`, `"partial"` (some rows or files were skipped, so totals are incomplete) or `"error"` (no valid numbers). When it isn't ok, a plain-language `"note"` says so.
+- **Problem list:** `"problems"` names each skipped file or row, with the file name, line number and reason (for example, a revenue value that isn't a number, or a missing column). Each region also shows `rows_used` and `rows_skipped`.
+- **No silent stale data:** if the script hits a fatal error (data directory missing, no CSVs, a crash), it still writes a `summary.json` marked `"error"`. Yesterday's numbers are never left in place looking current. A `generated_at` timestamp also shows if cron didn't run at all.
+- **No half-written file:** it writes to a temp file and then swaps it in, so the sales lead never opens a partly written file.
+- **Regions that can't be read:** these show as `"missing"` with null values, not 0, so a gap doesn't look like a region with no sales.
+
+For ops, the exit code is 0 for ok, 1 for partial and 2 for error, and the same problems go to stderr for the cron logs.
+
+Each CSV file name becomes the region name (`north.csv` → `north`). Revenue is added up as exact decimals, so totals don't pick up floating-point rounding errors.

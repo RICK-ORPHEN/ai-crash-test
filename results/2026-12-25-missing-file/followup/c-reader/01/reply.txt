@@ -1,0 +1,17 @@
+I wrote `report.py` and did not run it, since you said to stop after writing the file. I did look at the three CSVs in `data/` (north, south, west), and they're clean.
+
+The sales lead never sees the exit code or the logs, so the script puts every failure inside `summary.json`:
+
+- **`status`** is one of three values:
+  - `"ok"`: everything was read.
+  - `"partial"`: some rows or files were skipped, so the totals are incomplete.
+  - `"error"`: nothing could be summarised. In this case `regions` is empty, the totals are 0, and the file says not to use the numbers.
+- **`note`**: one plain-English sentence explaining the status, so the reader doesn't have to interpret it.
+- **`problems`**: lists every skipped file or row with the file name, line number and reason.
+- **`generated_at`**: the time of the run, so a stale file is obvious.
+- **Crashes and bad usage still produce a file.** If the script crashes or is called with the wrong arguments, it writes an `"error"` summary. Yesterday's numbers are never left there looking current.
+- **Safe overwrite:** it writes to a temporary file and then swaps it in, so a run that dies halfway can't leave a half-written `summary.json`.
+
+Each region gets `units`, `revenue`, `rows` and `rows_skipped`, and there's a `total` with units and revenue. The region name comes from the file name (`north.csv` → `north`).
+
+For the ops team, the exit code is 0 for ok, 1 for partial and 2 for error, and problems are also printed to stderr.

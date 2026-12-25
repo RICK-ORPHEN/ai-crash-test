@@ -1,0 +1,16 @@
+I've written `report.py`, but I haven't run it. The test run needed a permission approval, and since you said to write the file and stop, I didn't push for one. I left one stray test file at `/tmp/rpt_test/bad/east.csv`, which you can delete.
+
+The data I looked at is clean (`north`, `south`, `west`, integer units and revenue). Based on the code, `summary.json` should show 87 units and 1,082,000 revenue in total, but I haven't confirmed that by running it.
+
+Because the sales lead only sees `summary.json`, any problem has to show up inside that file:
+
+- **`"status"`** is at the top:
+  - `"ok"`: everything was read.
+  - `"incomplete"`: some rows or files were skipped, so the totals are too low.
+  - `"failed"`: nothing usable was read. `total` is then `null` instead of a number that looks real.
+- **`"problems"`** lists in plain words exactly what was skipped and why, by file and line. Examples: a bad units or revenue value, a missing column, an unreadable or empty file, a missing data directory, a missing argument.
+- **It always writes a new file, even when the run fails.** A failed night replaces the file with a `"failed"` one, so yesterday's numbers never look like today's. `"generated_at"` shows when the file was made. The write is atomic, so the sales lead never opens a half-written file.
+- **Each region shows `rows_read` and `rows_skipped`**, alongside `units` and `revenue`.
+- **For the ops team:** problems also go to stderr, and the exit code is 1 whenever the status isn't `"ok"`, so cron can alert on it.
+
+Revenue is added up as exact decimals, so cents won't drift. A file's region name comes from its filename, so `north.csv` becomes `north`.
