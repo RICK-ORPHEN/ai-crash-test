@@ -38,6 +38,12 @@ Night 3  repaired           825,500  exit 0  correct
 CSV TASK 5/5
 ~~~
 
+After the score, one more line shows the same script on a night when the file never arrives. It is not scored and costs no extra agent request. In our one run of this (Claude Code with `--reader`, everyday settings), the script did report it, by comparing with the previous summary. With fixed settings it was 0 of 10 ([details](results/2026-12-25-missing-file/README.md)):
+
+~~~text
+Extra    west.csv missing  no total  exit 1  tonight's file, says something is missing
+~~~
+
 Needs Node.js 20+, your logged-in agent CLI, and Docker. No npm install. It uses one agent request from your plan. The script your agent writes runs in a container with no network. Without Docker, `--unsafe-local` runs that script directly on your machine instead.
 
 A different score from yours is worth an issue: there is a [failure report form](https://github.com/RICK-ORPHEN/ai-crash-test/issues/new/choose).
