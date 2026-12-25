@@ -14,3 +14,11 @@ jobs:
       - run: node build.mjs
       - name: Score the reference implementation in the isolated container
         run: node csv-task/cli.mjs score csv-task/references/good.py --expect 5
+      - name: Run the one-command trial in the container, with a stand-in for the agent
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\ncp "%s" report.py\n' "$PWD/csv-task/references/naive.py" > "$RUNNER_TEMP/bin/claude"
+          chmod +x "$RUNNER_TEMP/bin/claude"
+          PATH="$RUNNER_TEMP/bin:$PATH" node csv-task/cli.mjs try claude | tee "$RUNNER_TEMP/try.txt"
+          grep -q "last night's file, no warning" "$RUNNER_TEMP/try.txt"
+          grep -q "CSV TASK 2/5" "$RUNNER_TEMP/try.txt"

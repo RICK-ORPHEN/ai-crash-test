@@ -31,6 +31,18 @@ scorer cannot read a correct output's shape, that is a scorer bug: open an issue
 
 ## Running it
 
+With Claude Code or Codex, one command prepares the task, asks your agent and scores the result:
+
+~~~sh
+node csv-task/cli.mjs try claude            # or: try codex
+node csv-task/cli.mjs try claude --reader   # adds the sentence about who opens the file
+~~~
+
+Your own agent settings and instructions apply, so this is a test of your setup, not a repeat of
+the published runs. The agent may edit files in a new temporary folder. The folder is kept so you
+can read the script. We have run this command with Claude Code. The Codex path is tested only with a stand-in so far.
+To use any other agent, or a fixed configuration, do the steps yourself.
+
 Generated code is untrusted. By default the scorer runs it in a throwaway container with no
 network, no environment variables, a read-only root filesystem, the input mounted read-only,
 and only a temporary copy of `report.py` writable. It first checks that the container
