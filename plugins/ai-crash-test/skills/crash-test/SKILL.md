@@ -17,13 +17,14 @@ If the reader or the output file is unclear, ask.
 
 ## 2. Break one input
 
-Tell the user which command you will run and on which folder. Then, from this skill's folder:
+Tell the user which command you will run and on which folder. Then run `scripts/crash.mjs` from this skill's folder with Node.js 20 or later. Give it, in this order:
 
-```sh
-node scripts/crash.mjs --work <folder> --input <file> --output <file> -- <command...>
-```
+- `--work`: the job's folder.
+- `--input`: the file to break, relative to that folder.
+- `--output`: the file the reader opens, relative to that folder.
+- `--` and then the job's own command, exactly as it is normally started.
 
-`--input` and `--output` are relative to `--work`. The command runs inside the copy, so use relative paths. By default it tries three breakages, each in a fresh copy: `garbled` (second half replaced by invalid bytes), `empty` and `missing`. It needs Node.js 20+.
+The command runs inside the copy, so use relative paths. By default the script tries three breakages, each in a fresh copy: `garbled` (second half replaced by invalid bytes), `empty` and `missing`. To try only some of them, add `--mode` with a comma-separated list before the `--`.
 
 If it prints `Nothing tested`, report that. It is not a pass.
 

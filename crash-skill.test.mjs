@@ -93,4 +93,7 @@ test('plugin files name the skill folder, and the skill forbids running jobs wit
  const s=readFileSync(here('plugins/ai-crash-test/skills/crash-test/SKILL.md'),'utf8')
  assert.match(s,/^---\nname: crash-test\ndescription: /)
  assert.match(s,/do not run the job/)
+ // The plugin directory refuses skill text that contains shell commands, so the steps are in prose.
+ for(const t of [s,readFileSync(here('plugins/ai-crash-test/README.md'),'utf8')])assert.doesNotMatch(t,/```|~~~|\bnode scripts|\bnpm\b|\$[A-Z{]|https?:/)
+ for(const o of ['--work','--input','--output','--mode'])assert.ok(s.includes('`'+o+'`'))
 })
