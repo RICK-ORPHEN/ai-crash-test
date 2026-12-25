@@ -1,0 +1,11 @@
+{
+  "name": "ai-crash-test",
+  "version": "0.1.0",
+  "description": "Break one input of your own unattended job, in a copy, and see whether the output file tells its reader.",
+  "author": {
+    "name": "RICK ORPHEN"
+  },
+  "repository": "https://github.com/RICK-ORPHEN/ai-crash-test",
+  "license": "MIT",
+  "skills": "./skills/"
+}

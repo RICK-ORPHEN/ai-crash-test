@@ -20,6 +20,17 @@ node csv-task/cli.mjs try claude --reader   # 同じ課題に、上の一文を�
 
 2026-12-25 に Claude Code で1回ずつ実行した結果は、一文なしが 2/5（2晩目に前の晩の数字が残り、警告なし）、一文ありが 5/5 でした。所要は19秒と30秒です。必要なのは Node.js 20以上、ログイン済みの CLI、Docker。契約の利用枠を1回分使います。Docker が無いときは `--unsafe-local` で、AIが書いたスクリプトをそのまま自分のパソコンで動かせます。
 
+## 自分の処理を点検する
+
+同じ考え方を、Claude Code と Codex で使えるスキルにしました。処理のフォルダを写し、写しの入力を1つ壊して動かし、出力を開く人に何が見えるかを報告します。
+
+~~~text
+/plugin marketplace add RICK-ORPHEN/ai-crash-test
+/plugin install ai-crash-test@ai-crash-test
+~~~
+
+入れたら「毎晩の集計を crash test して」と頼みます。Codex は [`skills/crash-test`](skills/crash-test) を `~/.codex/skills/` に写します。試したのは Claude Code だけです。写しは隔離環境ではありません。メール送信・外部 API・データベースに触れる処理は動かさないよう、スキルに書いてあります。
+
 ## 30問をブラウザで試す
 
 ブラウザで試す：https://rick-orphen.github.io/ai-crash-test/

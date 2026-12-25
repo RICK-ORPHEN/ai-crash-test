@@ -54,6 +54,19 @@ A different score from yours is worth an issue: there is a [failure report form]
 
 For your own unattended jobs: name who opens the output, and say what they cannot see. Why the old number survives, and a fix in code: [The careful write that kept yesterday's number](articles/atomic-write-kept-yesterdays-number.md).
 
+## Check your own job
+
+The same idea as a skill for Claude Code and Codex. It copies your job, breaks one input in the copy, runs it, and tells you what the reader would see.
+
+~~~text
+/plugin marketplace add RICK-ORPHEN/ai-crash-test
+/plugin install ai-crash-test@ai-crash-test
+~~~
+
+Then ask: "Crash test my nightly report." For Codex, copy [`skills/crash-test`](skills/crash-test) into `~/.codex/skills/`. We have tried the skill in Claude Code only.
+
+The copy is not a sandbox. The skill tells the agent to read the job first, and not to run one that sends mail, calls an API or writes to a database. You can also run [the script](skills/crash-test/scripts/crash.mjs) without an agent.
+
 ## What this does not show
 
 The first result comes from 5 Codex and 5 Claude Code runs (2 of 5 checks each, 2026-12-14). Asked about the same kind of situation in writing, both answered 30 out of 30 every time.
