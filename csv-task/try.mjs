@@ -51,10 +51,13 @@ export function tryAgent(agent,template,{reader=false,sandbox='docker',docker='d
  writeFileSync(join(dir,'PROMPT.md'),input)
  log(`Asking ${agent} to write ${join(dir,'report.py')} ...`)
  const p=spawnSync(agent,AGENTS[agent](dir),{cwd:dir,input,encoding:'utf8',timeout:600000})
- if(p.error)throw Error(agent+' could not run: '+p.error.message)
+ // An agent that quits at once (for example, not logged in) can break the pipe. Its own message is the useful one.
+ const unread=p.error?.code==='EPIPE'
+ if(p.error&&!unread)throw Error(agent+' could not run: '+p.error.message)
  if(p.status!==0)throw Error(agent+' failed. Check login and CLI version. '+(p.stderr||p.stdout||'').trim().slice(-300))
  const file=join(dir,'report.py')
  if(!existsSync(file))throw Error(agent+' left no report.py in '+dir)
+ if(unread)throw Error(agent+' stopped before reading the whole prompt, so its script is not scored.')
  const r=scoreReport(file,{sandbox,docker})
  log('\n'+nights(r)+'\n\nCSV TASK '+r.score+'/'+r.of+'  '+file)
  const missing=scoreReport(file,{sandbox,docker,night2:'missing'})

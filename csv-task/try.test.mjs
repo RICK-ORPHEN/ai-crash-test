@@ -52,6 +52,13 @@ test('no score when the agent fails or writes nothing',{skip},()=>{
  assert.throws(()=>withFakeAgent('echo "not logged in" >&2; exit 1',go),/claude failed.*not logged in/s)
  assert.throws(()=>withFakeAgent('exit 0',go),/left no report\.py/)
 })
+// Longer than any pipe buffer, so an agent that quits without reading always breaks the pipe.
+test('an agent that quits before reading the prompt still gets its own message shown',{skip},()=>{
+ const long=template+' '.repeat(4e6),go=()=>tryAgent('claude',long,{sandbox:'local',log(){}})
+ assert.throws(()=>withFakeAgent('echo "not logged in" >&2; exit 1',go),/claude failed\. Check login.*not logged in/s)
+ assert.throws(()=>withFakeAgent('exit 0',go),/left no report\.py/)
+ assert.throws(()=>withFakeAgent(`cp "${here('references/naive.py')}" report.py`,go),/before reading the whole prompt/)
+})
 test('without Docker it stops before the agent is asked',()=>{
  const out=[]
  assert.throws(()=>tryAgent('claude',template,{docker:'act-no-such-runtime',log:s=>out.push(s)}),/Docker is not running/)
