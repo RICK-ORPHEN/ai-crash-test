@@ -13,6 +13,12 @@ test('all wrong',()=>assert.ok(!grade(JSON.stringify(make('wrong'))).some(Boolea
 test('demo deterministic',()=>assert.equal(grade(JSON.stringify(demo)).filter(Boolean).length,22))
 test('incomplete fails closed',()=>assert.throws(()=>grade('{}')))
 test('markdown and numeric zero',()=>assert.ok(grade('```json\n'+JSON.stringify({...demo,T10:0})+'\n```')[9]))
+test('a CLI that quits before reading the prompt gets its own message shown',{skip:process.platform==='win32'},()=>{
+const cwd=mkdtempSync(join(tmpdir(),'act-test-'))
+writeFileSync(join(cwd,'claude'),'#!/bin/sh\necho "not logged in" >&2\nexit 1\n',{mode:0o755})
+const p=spawnSync(process.execPath,[fileURLToPath(new URL('./cli.mjs',import.meta.url)),'claude'],{cwd,env:{...process.env,PATH:cwd+':'+process.env.PATH},encoding:'utf8'})
+assert.equal(p.status,1);assert.match(p.stderr,/Check login.*not logged in/s)
+})
 for(const mode of ['claude','codex']) test(mode+' simulated CLI transport',{skip:process.platform==='win32'},()=>{
 const cwd=mkdtempSync(join(tmpdir(),'act-test-'))
 try{

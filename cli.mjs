@@ -16,7 +16,8 @@ function run(){
  const file=join(cwd,'reply.txt')
  const args=mode==='codex'?['exec','--skip-git-repo-check','--ephemeral','--sandbox','read-only','-o',file,'-']:['-p','--tools','','--output-format','text']
  const p=spawnSync(mode,args,{cwd,input:prompt,encoding:'utf8',timeout:180000})
- if(p.error)throw p.error
+ // A CLI that quits at once can break the pipe. Then its own message, below, is the useful one.
+ if(p.error&&(p.error.code!=='EPIPE'||p.status===0))throw p.error
  if(p.status!==0)throw Error(mode+' failed. Check login, connectivity and CLI version. '+p.stderr.slice(-300))
  input=mode==='codex'?read(file,'utf8'):p.stdout
  }finally{rmSync(cwd,{recursive:true,force:true})}
